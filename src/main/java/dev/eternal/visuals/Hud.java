@@ -73,7 +73,7 @@ public final class Hud {
 
 	static void render(DrawContext ctx, RenderTickCounter counter) {
 		MinecraftClient mc = MinecraftClient.getInstance();
-		if (mc.player == null || mc.options.hudHidden || mc.getDebugHud().shouldShowDebugHud()) return;
+				if (mc.player == null || mc.options.hudHidden || mc.debugHudEntryList.isF3Enabled()) return;
 		TextRenderer tr = mc.textRenderer;
 		boolean editing = mc.currentScreen instanceof ClickGui;
 		long now = System.nanoTime();

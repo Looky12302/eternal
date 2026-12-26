@@ -27,6 +27,11 @@ public final class Modules {
 	public static final Module CROSSHAIR = add("crosshair", "Crosshair", false, "Eigenes Fadenkreuz", "Plus", "Punkt", "Kreuz+Punkt");
 	public static final Module TIME = add("time", "Time Changer", false, "Tageszeit nur für dich", "Mittag", "Abend", "Nacht", "Morgen");
 
+	public static final Module HAT = effect("chinahat", "China Hat", "Sichtbar in der Aussenansicht (F5)", "Klein", "Gross");
+	public static final Module JUMP = effect("jumpwave", "Jump Shockwave", "Ring beim Abspringen");
+	public static final Module LIGHTNING = effect("lightning", "Blitze", "Blitz am Gegner, nur für dich sichtbar", "Kill", "Treffer");
+	public static final Module SPARKS = effect("sparks", "Funken", "Funken in der Luft", "Wenig", "Mittel", "Viel");
+
 	public static final Module THEME = client("theme", "Farbe", "Rechtsklick wechselt die Farbe", "Violett", "Cyan", "Rot", "Grün", "Rainbow");
 
 	private static Module hud(String id, String name, boolean on, String info) {
@@ -35,6 +40,10 @@ public final class Modules {
 
 	private static Module add(String id, String name, boolean on, String info, String... options) {
 		return register(new Module(id, name, Category.VISUAL, on, info, options));
+	}
+
+	private static Module effect(String id, String name, String info, String... options) {
+		return register(new Module(id, name, Category.EFFECTS, true, info, options));
 	}
 
 	private static Module client(String id, String name, String info, String... options) {

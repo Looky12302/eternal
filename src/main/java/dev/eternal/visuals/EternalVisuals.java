@@ -28,6 +28,7 @@ public final class EternalVisuals implements ClientModInitializer {
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
 
 		HudElementRegistry.addLast(Identifier.of("eternalvisuals", "hud"), Hud::render);
+		Effects.init();
 		ClientTickEvents.END_CLIENT_TICK.register(EternalVisuals::tick);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
 			if (gammaApplied) setGamma(client, Config.originalGamma);
@@ -49,6 +50,7 @@ public final class EternalVisuals implements ClientModInitializer {
 			mc.world.setTime(mc.world.getTime(), chosenTime(), false);
 		}
 		Hud.tick(mc);
+		Effects.tick(mc);
 	}
 
 	public static long chosenTime() {

@@ -31,6 +31,7 @@ public final class EternalVisuals implements ClientModInitializer {
 		waypointKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.waypoint",
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
 
+		HudElementRegistry.addFirst(Identifier.of("eternalvisuals", "backdrop"), Extra::renderBackdrop);
 		HudElementRegistry.addLast(Identifier.of("eternalvisuals", "hud"), Hud::render);
 		Effects.init();
 		Pvp.init();
@@ -58,6 +59,11 @@ public final class EternalVisuals implements ClientModInitializer {
 		Effects.tick(mc);
 		Pvp.tick(mc);
 		Smp.tick(mc);
+		Extra.tick(mc);
+		if (Modules.TITLE.option == 0 && !EternalTitle.useVanilla && mc.currentScreen != null
+				&& mc.currentScreen.getClass() == net.minecraft.client.gui.screen.TitleScreen.class) {
+			mc.setScreen(new EternalTitle());
+		}
 	}
 
 	public static long chosenTime() {

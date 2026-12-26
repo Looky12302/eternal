@@ -23,6 +23,12 @@ public class HeldItemRendererMixin {
 			float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
 			OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
 		matrices.push();
+		if (Modules.HANDPOS.enabled) {
+			float towards = (hand == Hand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite()) == Arm.RIGHT ? -1f : 1f;
+			if (Modules.HANDPOS.option == 0) matrices.translate(0f, -0.1f, 0f);
+			else if (Modules.HANDPOS.option == 1) matrices.translate(0f, 0f, -0.2f);
+			else matrices.translate(towards * 0.12f, 0f, 0f);
+		}
 		if (item.isEmpty()) return;
 
 		if (item.getItem() instanceof ShieldItem) {

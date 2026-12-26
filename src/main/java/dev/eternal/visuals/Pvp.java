@@ -19,7 +19,7 @@ import net.minecraft.util.hit.EntityHitResult;
 
 /** PvP-Anzeigen. Sie zeigen nur Infos an und klicken oder zielen nie für dich. */
 public final class Pvp {
-	private static final int BG = 0x90101018, WHITE = 0xFFFFFFFF, RED = 0xFFFF5555, GREEN = 0xFF55FF88;
+	private static final int RED = 0xFFFF5555, GREEN = 0xFF55FF88;
 	private static final Item[] ITEMS = {Items.TOTEM_OF_UNDYING, Items.END_CRYSTAL, Items.OBSIDIAN, Items.RESPAWN_ANCHOR,
 			Items.GLOWSTONE, Items.ENDER_PEARL, Items.GOLDEN_APPLE, Items.WIND_CHARGE};
 	private static final ItemStack[] ICONS = new ItemStack[ITEMS.length];
@@ -146,8 +146,8 @@ public final class Pvp {
 			m.w = 82;
 			m.h = 13;
 			int x = px(ctx, m), y = py(ctx, m);
-			ctx.fill(x, y, x + m.w, y + m.h, BG);
-			ctx.drawTextWithShadow(tr, "Kills " + kills + "  Tode " + deaths, x + 4, y + 3, WHITE);
+			Ui.panel(ctx, x, y, m.w, m.h);
+			ctx.drawTextWithShadow(tr, "Kills " + kills + "  Tode " + deaths, x + 4, y + 3, Modules.hudText());
 		}
 		if (Modules.TARGET.enabled) target(ctx, mc, tr, accent, editing);
 		if (Modules.MACE.enabled) mace(ctx, mc, tr, accent, editing);
@@ -155,7 +155,7 @@ public final class Pvp {
 			float progress = mc.player.getAttackCooldownProgress(0f);
 			if (progress < 1f) {
 				int x = ctx.getScaledWindowWidth() / 2 - 12, y = ctx.getScaledWindowHeight() / 2 + 10;
-				ctx.fill(x, y, x + 24, y + 3, BG);
+				ctx.fill(x, y, x + 24, y + 3, Modules.hudBackground());
 				ctx.fill(x, y, x + Math.round(24 * progress), y + 3, accent);
 			}
 		}
@@ -178,7 +178,7 @@ public final class Pvp {
 			m.h = 18;
 			int x = px(ctx, m), y = py(ctx, m);
 			if (enemy != null) {
-				ctx.fill(x, y, x + m.w, y + m.h, BG);
+				Ui.panel(ctx, x, y, m.w, m.h);
 				int i = 0;
 				for (EquipmentSlot slot : GEAR_SLOTS) {
 					ItemStack stack = enemy.getEquippedStack(slot);
@@ -200,7 +200,7 @@ public final class Pvp {
 				float left = mc.player.getItemCooldownManager().getCooldownProgress(stack, 0f);
 				if (left > 0f || editing) {
 					ctx.drawItem(stack, x + i * 20 + 2, y);
-					ctx.fill(x + i * 20 + 2, y + 18, x + i * 20 + 18, y + 20, BG);
+					ctx.fill(x + i * 20 + 2, y + 18, x + i * 20 + 18, y + 20, Modules.hudBackground());
 					ctx.fill(x + i * 20 + 2, y + 18, x + i * 20 + 2 + Math.round(16 * left), y + 20, accent);
 					i++;
 				}
@@ -216,8 +216,8 @@ public final class Pvp {
 				m.w = 70;
 				m.h = 13;
 				int x = px(ctx, m), y = py(ctx, m);
-				ctx.fill(x, y, x + m.w, y + m.h, BG);
-				ctx.drawTextWithShadow(tr, "Elytra " + percent + "%", x + 5, y + 3, percent < 15 ? RED : WHITE);
+				Ui.panel(ctx, x, y, m.w, m.h);
+				ctx.drawTextWithShadow(tr, "Elytra " + percent + "%", x + 5, y + 3, percent < 15 ? RED : Modules.hudText());
 			}
 		}
 	}
@@ -243,10 +243,10 @@ public final class Pvp {
 		if (Modules.HITMARKER.enabled && now - hitAt < 150 && mc.options.getPerspective().isFirstPerson()) {
 			int x = w / 2, y = h / 2;
 			for (int i = 3; i < 7; i++) {
-				ctx.fill(x - i, y - i, x - i + 1, y - i + 1, WHITE);
-				ctx.fill(x + i, y - i, x + i + 1, y - i + 1, WHITE);
-				ctx.fill(x - i, y + i, x - i + 1, y + i + 1, WHITE);
-				ctx.fill(x + i, y + i, x + i + 1, y + i + 1, WHITE);
+				ctx.fill(x - i, y - i, x - i + 1, y - i + 1, Modules.hudText());
+				ctx.fill(x + i, y - i, x + i + 1, y - i + 1, Modules.hudText());
+				ctx.fill(x - i, y + i, x - i + 1, y + i + 1, Modules.hudText());
+				ctx.fill(x + i, y + i, x + i + 1, y + i + 1, Modules.hudText());
 			}
 		}
 		if (Modules.COMBO.enabled && (editing || combo > 1)) {
@@ -254,7 +254,7 @@ public final class Pvp {
 			m.w = 96;
 			m.h = 13;
 			int x = px(ctx, m), y = py(ctx, m);
-			ctx.fill(x, y, x + m.w, y + m.h, BG);
+			Ui.panel(ctx, x, y, m.w, m.h);
 			ctx.drawCenteredTextWithShadow(tr, String.format(Locale.ROOT, "%dx  %.1f m", combo, hitDistance), x + m.w / 2, y + 3, accent);
 		}
 		if (Modules.POPS.enabled && (editing || !pops.isEmpty())) {
@@ -262,11 +262,11 @@ public final class Pvp {
 			m.w = 110;
 			m.h = 11 * (pops.size() + 1) + 2;
 			int x = px(ctx, m), y = py(ctx, m);
-			ctx.fill(x, y, x + m.w, y + m.h, BG);
+			Ui.panel(ctx, x, y, m.w, m.h);
 			ctx.drawTextWithShadow(tr, "Totem Pops", x + 4, y + 2, accent);
 			int row = y + 13;
 			for (Map.Entry<String, Integer> e : pops.entrySet()) {
-				ctx.drawTextWithShadow(tr, e.getKey() + ": " + e.getValue(), x + 4, row, WHITE);
+				ctx.drawTextWithShadow(tr, e.getKey() + ": " + e.getValue(), x + 4, row, Modules.hudText());
 				row += 11;
 			}
 		}
@@ -286,12 +286,13 @@ public final class Pvp {
 		Module m = Modules.COUNTER;
 		m.w = shown * 20 + 2;
 		m.h = 28;
+		Ui.panel(ctx, px(ctx, m), py(ctx, m), m.w, m.h);
 		int x = px(ctx, m) + 2, y = py(ctx, m);
 		for (int i = 0; i < ITEMS.length; i++) {
 			if (i > 0 && counts[i] == 0) continue;
 			if (ICONS[i] == null) ICONS[i] = new ItemStack(ITEMS[i]);
 			ctx.drawItem(ICONS[i], x, y);
-			int color = i == 0 && counts[0] <= 1 ? RED : WHITE;
+			int color = i == 0 && counts[0] <= 1 ? RED : Modules.hudText();
 			ctx.drawCenteredTextWithShadow(tr, Integer.toString(counts[i]), x + 8, y + 18, color);
 			x += 20;
 		}
@@ -316,11 +317,10 @@ public final class Pvp {
 		boolean spear = Registries.ITEM.getId(mc.player.getMainHandStack().getItem()).getPath().endsWith("spear");
 		boolean inSpearRange = spear && distance >= 2.0 && distance <= 4.5;
 
-		ctx.fill(x, y, x + m.w, y + m.h, BG);
-		ctx.fill(x, y, x + 2, y + m.h, accent);
-		ctx.drawTextWithShadow(tr, t.getName().getString(), x + 7, y + 4, WHITE);
+		Ui.panel(ctx, x, y, m.w, m.h);
+		ctx.drawTextWithShadow(tr, t.getName().getString(), x + 7, y + 4, Modules.hudText());
 		String info = String.format(Locale.ROOT, "%.1f HP   %.1f m", health, distance);
-		ctx.drawTextWithShadow(tr, info, x + 7, y + 15, inSpearRange ? GREEN : WHITE);
+		ctx.drawTextWithShadow(tr, info, x + 7, y + 15, inSpearRange ? GREEN : Modules.hudText());
 		ctx.fill(x + 7, y + 27, x + m.w - 6, y + 29, 0xFF303040);
 		ctx.fill(x + 7, y + 27, x + 7 + Math.round((m.w - 13) * part), y + 29, accent);
 	}
@@ -333,7 +333,7 @@ public final class Pvp {
 		if (!editing && (!holding || fall <= 1.5f)) return;
 		float bonus = fall <= 1.5f ? 0 : fall <= 3 ? 4 * fall : fall <= 8 ? 12 + 2 * (fall - 3) : 22 + (fall - 8);
 		int x = px(ctx, m), y = py(ctx, m);
-		ctx.fill(x, y, x + m.w, y + m.h, BG);
+		Ui.panel(ctx, x, y, m.w, m.h);
 		ctx.drawCenteredTextWithShadow(tr, String.format(Locale.ROOT, "Smash +%.0f", bonus), x + m.w / 2, y + 3, accent);
 	}
 }

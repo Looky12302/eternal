@@ -20,7 +20,6 @@ import net.minecraft.item.ItemStack;
  * das spart bei hohen FPS viel Arbeit.
  */
 public final class Hud {
-	private static final int BG = 0x90101018, WHITE = 0xFFFFFFFF;
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	private static final Label fps = new Label(), coords = new Label(), ping = new Label(), cps = new Label(),
@@ -92,7 +91,7 @@ public final class Hud {
 			box(ctx, Modules.WATERMARK, mw + tr.getWidth(name) + 14, 15, accent);
 			int x = px(ctx, Modules.WATERMARK), y = py(ctx, Modules.WATERMARK);
 			ctx.drawTextWithShadow(tr, mark, x + 5, y + 4, accent);
-			ctx.drawTextWithShadow(tr, name, x + mw + 9, y + 4, WHITE);
+			ctx.drawTextWithShadow(tr, name, x + mw + 9, y + 4, Modules.hudText());
 		}
 		text(ctx, tr, Modules.FPS, fps, accent);
 		text(ctx, tr, Modules.COORDS, coords, accent);
@@ -162,14 +161,13 @@ public final class Hud {
 		m.w = w;
 		m.h = h;
 		int x = px(ctx, m), y = py(ctx, m);
-		ctx.fill(x, y, x + w, y + h, BG);
-		ctx.fill(x, y, x + 2, y + h, accent);
+		Ui.panel(ctx, x, y, w, h);
 	}
 
 	private static void text(DrawContext ctx, TextRenderer tr, Module m, Label l, int accent) {
 		if (!m.enabled) return;
 		box(ctx, m, l.width + 10, 13, accent);
-		ctx.drawTextWithShadow(tr, l.text, px(ctx, m) + 6, py(ctx, m) + 3, WHITE);
+		ctx.drawTextWithShadow(tr, l.text, px(ctx, m) + 6, py(ctx, m) + 3, Modules.hudText());
 	}
 
 	private static void lines(DrawContext ctx, TextRenderer tr, Module m, List<Label> items, String sample, int accent) {
@@ -184,7 +182,7 @@ public final class Hud {
 		for (int i = 0; i < items.size(); i++) {
 			Label l = items.get(i);
 			int lx = alignRight ? x + m.w - l.width - 8 : x;
-			ctx.fill(lx, y + i * 11, lx + l.width + 8, y + i * 11 + 11, BG);
+			Ui.panel(ctx, lx, y + i * 11, l.width + 8, 11);
 			ctx.drawTextWithShadow(tr, l.text, lx + 4, y + i * 11 + 2, accent);
 		}
 	}
@@ -204,8 +202,9 @@ public final class Hud {
 	}
 
 	private static void key(DrawContext ctx, TextRenderer tr, String s, int x, int y, int w, int h, boolean down, int accent) {
-		ctx.fill(x, y, x + w, y + h, down ? accent : BG);
-		ctx.drawCenteredTextWithShadow(tr, s, x + w / 2, y + (h - 8) / 2, WHITE);
+		if (down) Ui.round(ctx, x, y, w, h, accent);
+		else Ui.panel(ctx, x, y, w, h);
+		ctx.drawCenteredTextWithShadow(tr, s, x + w / 2, y + (h - 8) / 2, Modules.hudText());
 	}
 
 	private static void armor(DrawContext ctx, MinecraftClient mc, TextRenderer tr, boolean editing) {
@@ -213,12 +212,12 @@ public final class Hud {
 		m.w = 4 * 26;
 		m.h = 26;
 		int x = px(ctx, m), y = py(ctx, m);
-		if (editing) ctx.drawTextWithShadow(tr, "Armor HUD", x + 2, y + 2, WHITE);
+		if (editing) ctx.drawTextWithShadow(tr, "Armor HUD", x + 2, y + 2, Modules.hudText());
 		for (int i = 0; i < SLOTS.length; i++) {
 			ItemStack stack = mc.player.getEquippedStack(SLOTS[i]);
 			if (stack.isEmpty()) continue;
 			ctx.drawItem(stack, x + i * 26 + 5, y);
-			ctx.drawCenteredTextWithShadow(tr, armor[i].text, x + i * 26 + 13, y + 17, WHITE);
+			ctx.drawCenteredTextWithShadow(tr, armor[i].text, x + i * 26 + 13, y + 17, Modules.hudText());
 		}
 	}
 }

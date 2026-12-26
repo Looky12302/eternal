@@ -146,6 +146,37 @@ public final class Effects {
 		}
 	}
 
+	private static void bloom(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, int rgb) {
+		if (Modules.SPARKS.enabled) {
+			int count = Modules.SPARKS.option == 0 ? 40 : Modules.SPARKS.option == 1 ? 90 : MAX_SPARKS;
+			for (int i = 0; i < count; i++) {
+				double[] s = sparks[i];
+				if (placed[i]) Body.dot(buf, m, cam, new Vec3d(s[0], s[1], s[2]), 0.14, 0x70000000 | rgb);
+			}
+		}
+		for (Particle p : particles) Body.dot(buf, m, cam, new Vec3d(p.x, p.y, p.z), 0.2, 0x90000000 | rgb);
+		for (List<Bolt> group : List.of(bolts, skyBolts)) {
+			double width = group == skyBolts ? 1.4 : 0.35;
+			for (Bolt b : group) {
+				for (int i = 0; i + 1 < b.points().length; i++) {
+					double[] a = b.points()[i], c = b.points()[i + 1];
+					Body.line(buf, m, cam, new Vec3d(a[0], a[1], a[2]), new Vec3d(c[0], c[1], c[2]), width, 0x30000000 | rgb);
+				}
+			}
+		}
+		for (Ring r : rings) {
+			for (int i = 0; i < SEGMENTS; i += 2) {
+				double radius = 0.3 + 1.7 * Math.min(1, (System.currentTimeMillis() - r.start()) / 600.0);
+				Body.dot(buf, m, cam, new Vec3d(r.x() + COS[i] * radius, r.y() + 0.05, r.z() + SIN[i] * radius), 0.18,
+						0x60000000 | rgb);
+			}
+		}
+	}
+
+	static void ringAt(double x, double y, double z) {
+		rings.add(new Ring(x, y, z, System.currentTimeMillis()));
+	}
+
 	static void kill(LivingEntity entity) {
 		Fx.kill(entity);
 	}
@@ -204,6 +235,14 @@ public final class Effects {
 		Fx.render(mc, buf, m, cam, now, rgb);
 		Smp.renderWorld(mc, buf, m, cam, rgb);
 		World3d.render(mc, buf, m, cam, now, rgb);
+		Extra.renderWorld(buf, m, cam, now, rgb);
+		Body.render(mc, buf, m, cam, now, rgb);
+		// Ab hier additives Licht. Danach darf nicht mehr in buf geschrieben werden.
+		if (Modules.BLOOM.enabled || Modules.SKELETON.enabled || Modules.GHOSTS.enabled) {
+			VertexConsumer light = context.consumers().getBuffer(RenderLayers.lightning());
+			Body.glow(mc, light, m, cam, now, rgb);
+			if (Modules.BLOOM.enabled) bloom(light, m, cam, rgb);
+		}
 	}
 
 	private static void vertex(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double x, double y, double z, int argb) {

@@ -14,7 +14,6 @@ import net.minecraft.world.World;
 
 /** SMP-Helfer: Todespunkt, eigener Wegpunkt, Nether-Rechner und Werkzeug-Warnung. */
 final class Smp {
-	private static final int BG = 0x90101018, WHITE = 0xFFFFFFFF;
 
 	private record Point(double x, double y, double z, Object dimension) {
 	}
@@ -105,7 +104,7 @@ final class Smp {
 		m.h = 13;
 		int x = Math.round(m.x * Math.max(0, ctx.getScaledWindowWidth() - m.w));
 		int y = Math.round(m.y * Math.max(0, ctx.getScaledWindowHeight() - m.h));
-		ctx.fill(x, y, x + m.w, y + m.h, BG);
+		Ui.panel(ctx, x, y, m.w, m.h);
 		ctx.drawTextWithShadow(tr, text, x + 5, y + 3, color);
 	}
 }

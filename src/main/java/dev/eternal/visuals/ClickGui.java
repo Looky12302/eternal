@@ -1,32 +1,45 @@
 package dev.eternal.visuals;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.KeyInput;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
-/** Gläsernes Client-Menü: Kategorien links, zwei Spalten Module rechts. */
+/** Menü im Karten-Stil: Seitenleiste, Suche und Raster mit Modulkarten. */
 public final class ClickGui extends Screen {
-	private static final int W = 372, H = 216, HEADER = 26, SIDE = 88, TAB = 22, MODULE_W = 136, ROW = 18;
+	private static final int W = 440, H = 240, SIDE = 96, TOP = 32, CARD_W = 106, CARD_H = 45, GAP = 5, ROWS = 4;
 	private static final Module.Category[] CATS = Module.Category.values();
-	private static int winX = -1, winY, tab = 1;
+	private static final Item[] CATEGORY_ICONS = {Items.CLOCK, Items.SPYGLASS, Items.BLAZE_POWDER, Items.DIAMOND_SWORD,
+			Items.GRASS_BLOCK, Items.NOTE_BLOCK, Items.NETHER_STAR};
+	private static final Map<String, ItemStack> ICONS = new HashMap<>();
+	private static final Map<String, Item> SPECIAL = Map.ofEntries(Map.entry("fps", Items.REDSTONE),
+			Map.entry("coords", Items.COMPASS), Map.entry("keystrokes", Items.LEVER), Map.entry("armor", Items.DIAMOND_CHESTPLATE),
+			Map.entry("potions", Items.POTION), Map.entry("fullbright", Items.GLOWSTONE), Map.entry("lowfire", Items.FLINT_AND_STEEL),
+			Map.entry("lowshield", Items.SHIELD), Map.entry("offhandguard", Items.TOTEM_OF_UNDYING), Map.entry("crystal", Items.END_CRYSTAL),
+			Map.entry("anchor", Items.RESPAWN_ANCHOR), Map.entry("mace", Items.MACE), Map.entry("skeleton", Items.BONE),
+			Map.entry("sunshadow", Items.SUNFLOWER), Map.entry("noshade", Items.WHITE_CONCRETE), Map.entry("chinahat", Items.LEATHER_HELMET),
+			Map.entry("wings", Items.ELYTRA), Map.entry("lightning", Items.LIGHTNING_ROD), Map.entry("zoom", Items.SPYGLASS));
+	private static int winX = -1, winY, tab = 1, scroll;
 
 	private int mouseX, mouseY, offX, offY;
 	private boolean dragWindow;
 	private Module dragHud;
+	private TextFieldWidget search;
 	private final long opened = System.nanoTime();
 	private long lastFrame = System.nanoTime();
-	/** Stellung der Schalter und Stärke des Hover-Leuchtens von 0 bis 1. */
-	private final Map<Module, Float> switches = new HashMap<>(), glow = new HashMap<>();
-	private float selection = -1;
-	private static ItemStack[] icons;
+	private final Map<Module, Float> glow = new HashMap<>();
 
 	public ClickGui() {
 		super(Text.literal("Eternal Visuals"));
@@ -41,6 +54,13 @@ public final class ClickGui extends Screen {
 		}
 		winX = clamp(winX, 0, width - W);
 		winY = clamp(winY, 0, height - H);
+		String old = search == null ? "" : search.getText();
+		search = new TextFieldWidget(textRenderer, winX + W - 118, winY + 12, 108, 12, Text.literal("Suche"));
+		search.setDrawsBackground(false);
+		search.setPlaceholder(Text.literal("Suchen..."));
+		search.setText(old);
+		search.setChangedListener(text -> scroll = 0);
+		addSelectableChild(search);
 	}
 
 	@Override
@@ -51,14 +71,42 @@ public final class ClickGui extends Screen {
 	/** Milchglas: Unschärfe nur, solange das Menü offen ist. */
 	@Override
 	public void renderBackground(DrawContext ctx, int mx, int my, float delta) {
-		if (Modules.BLUR.option == 0) applyBlur(ctx);
+		if (Modules.BLUR.option == 0 && client.world != null) applyBlur(ctx);
+	}
+
+	/** Module der Kategorie, oder bei einer Suche alle passenden. */
+	private List<Module> shown() {
+		String text = search.getText().toLowerCase(Locale.ROOT).trim();
+		List<Module> result = new ArrayList<>();
+		for (Module m : Modules.ALL) {
+			if (text.isEmpty() ? m.category == CATS[tab] : m.name.toLowerCase(Locale.ROOT).contains(text)) result.add(m);
+		}
+		return result;
+	}
+
+	private static ItemStack icon(Module m) {
+		return ICONS.computeIfAbsent(m.id,
+				id -> new ItemStack(SPECIAL.getOrDefault(id, CATEGORY_ICONS[m.category.ordinal()])));
+	}
+
+	private int cardX(int i) {
+		return winX + SIDE + 8 + (i % 3) * (CARD_W + GAP);
+	}
+
+	private int cardY(int i) {
+		return winY + TOP + 6 + (i / 3 - scroll) * (CARD_H + GAP);
+	}
+
+	private boolean visible(int i) {
+		return i / 3 >= scroll && i / 3 < scroll + ROWS;
 	}
 
 	@Override
 	public void render(DrawContext ctx, int mx, int my, float delta) {
 		mouseX = mx;
 		mouseY = my;
-		ctx.fill(0, 0, width, height, 0x38000008);
+		int dim = Modules.DIM.option == 0 ? 0x48000008 : Modules.DIM.option == 1 ? 0x98000008 : 0;
+		ctx.fill(0, 0, width, height, dim);
 		int accent = Modules.uiAccent();
 		int rgb = accent & 0x00FFFFFF;
 
@@ -67,102 +115,73 @@ public final class ClickGui extends Screen {
 		}
 
 		long nanos = System.nanoTime();
-		float step = Math.min(1f, (nanos - lastFrame) / 120_000_000f);
+		boolean animate = Modules.ANIMATIONS.option == 0;
+		float step = animate ? Math.min(1f, (nanos - lastFrame) / 130_000_000f) : 1f;
 		lastFrame = nanos;
-		if (icons == null) {
-			icons = new ItemStack[] {new ItemStack(Items.CLOCK), new ItemStack(Items.SPYGLASS), new ItemStack(Items.BLAZE_POWDER),
-					new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.GRASS_BLOCK), new ItemStack(Items.NOTE_BLOCK),
-					new ItemStack(Items.NETHER_STAR)};
-		}
-		float t = Math.min(1f, (nanos - opened) / 220_000_000f);
+		float t = animate ? Math.min(1f, (nanos - opened) / 220_000_000f) : 1f;
 		ctx.getMatrices().pushMatrix();
 		ctx.getMatrices().translate(0f, (1 - t) * (1 - t) * 26f);
 
-		// Schatten, Glasscheibe, heller Rand und Spiegelung oben
-		for (int g = 4; g >= 1; g--) round(ctx, winX - g * 2, winY - g * 2 + 3, W + g * 4, H + g * 4, 0x12000000);
-		round(ctx, winX - 1, winY - 1, W + 2, H + 2, 0x45FFFFFF);
-		round(ctx, winX, winY, W, H, 0x9C10101C);
-		ctx.fillGradient(winX + 2, winY + 1, winX + W - 2, winY + 44, 0x2CFFFFFF, 0x00FFFFFF);
-		ctx.fillGradient(winX + 2, winY + H - 60, winX + W - 2, winY + H - 2, rgb, 0x28000000 | rgb);
-		ctx.fillGradient(winX + 8, winY + HEADER - 1, winX + W / 2, winY + HEADER, accent, accent);
-		ctx.fill(winX + W / 2, winY + HEADER - 1, winX + W - 8, winY + HEADER, 0x30FFFFFF);
-		ctx.drawTextWithShadow(textRenderer, "∞", winX + 10, winY + 9, accent);
-		ctx.drawTextWithShadow(textRenderer, "ETERNAL CLIENT", winX + 21, winY + 9, 0xFFFFFFFF);
-		ctx.drawTextWithShadow(textRenderer, CATS[tab].name(), winX + W - textRenderer.getWidth(CATS[tab].name()) - 10, winY + 9, 0xFFC8C8D8);
+		for (int g = 4; g >= 1; g--) Ui.round(ctx, winX - g * 2, winY - g * 2 + 3, W + g * 4, H + g * 4, 0x14000000);
+		Ui.glass(ctx, winX, winY, W, H, 0xD6101218);
+		Ui.round(ctx, winX + 2, winY + 2, SIDE - 2, H - 4, 0x70080A10);
+		ctx.fill(winX + SIDE, winY + TOP, winX + W - 6, winY + TOP + 1, 0x28FFFFFF);
+		ctx.drawTextWithShadow(textRenderer, "∞", winX + 10, winY + 12, accent);
+		ctx.drawTextWithShadow(textRenderer, "ETERNAL", winX + 22, winY + 12, 0xFFFFFFFF);
+		String title = search.getText().isEmpty() ? CATS[tab].name() : "SUCHE";
+		ctx.drawTextWithShadow(textRenderer, title, winX + SIDE + 10, winY + 12, 0xFFFFFFFF);
+		Ui.glass(ctx, winX + W - 124, winY + 7, 116, 18, 0x40FFFFFF);
 
-		// Die Markierung der Kategorie gleitet zum neuen Tab
-		int target = winY + HEADER + 5 + tab * TAB;
-		int relative = tab * TAB;
-		selection = selection < 0 ? relative : selection + (relative - selection) * step;
-		int selectedY = target - relative + Math.round(selection);
-		glass(ctx, winX + 5, selectedY, SIDE - 10, TAB - 2, 0x55000000 | rgb, 0x60FFFFFF);
 		for (int c = 0; c < CATS.length; c++) {
-			int y = winY + HEADER + 5 + c * TAB;
-			if (c != tab && inside(winX + 5, y, SIDE - 10, TAB - 2)) round(ctx, winX + 5, y, SIDE - 10, TAB - 2, 0x20FFFFFF);
-			ctx.drawItem(icons[c], winX + 8, y + 2);
-			ctx.drawTextWithShadow(textRenderer, CATS[c].name(), winX + 28, y + 6, c == tab ? 0xFFFFFFFF : 0xFFB0B0C0);
+			int y = winY + 34 + c * 24;
+			boolean selected = c == tab && search.getText().isEmpty();
+			if (selected) Ui.glass(ctx, winX + 6, y, SIDE - 10, 21, 0xB0000000 | rgb);
+			else if (inside(winX + 6, y, SIDE - 10, 21)) Ui.round(ctx, winX + 6, y, SIDE - 10, 21, 0x24FFFFFF);
+			ctx.drawItem(new ItemStack(CATEGORY_ICONS[c]), winX + 10, y + 3);
+			ctx.drawTextWithShadow(textRenderer, CATS[c].name(), winX + 30, y + 7, selected ? 0xFFFFFFFF : 0xFFAEB2C0);
 		}
 
+		List<Module> list = shown();
+		int rows = (list.size() + 2) / 3;
+		scroll = clamp(scroll, 0, rows - ROWS);
 		Module hovered = null;
-		int i = 0;
-		for (Module m : Modules.ALL) {
-			if (m.category != CATS[tab]) continue;
-			int x = moduleX(i), y = moduleY(i);
-			i++;
-			boolean hover = inside(x, y, MODULE_W, ROW - 2);
+		for (int i = 0; i < list.size(); i++) {
+			if (!visible(i)) continue;
+			Module m = list.get(i);
+			int x = cardX(i), y = cardY(i);
+			boolean hover = inside(x, y, CARD_W, CARD_H);
 			if (hover) hovered = m;
-			float light = approach(glow.getOrDefault(m, 0f), hover ? 1f : 0f, step);
+			float light = glow.getOrDefault(m, 0f);
+			light = hover ? Math.min(1f, light + step) : Math.max(0f, light - step);
 			glow.put(m, light);
+			boolean on = !m.setting() && m.enabled;
 
-			int fill = m.enabled ? (0x2A + (int) (0x20 * light)) << 24 | rgb : (0x14 + (int) (0x1C * light)) << 24 | 0xFFFFFF;
-			glass(ctx, x, y, MODULE_W, ROW - 2, fill, (0x22 + (int) (0x30 * light)) << 24 | 0xFFFFFF);
-			ctx.drawTextWithShadow(textRenderer, m.name, x + 7, y + 4, m.enabled ? 0xFFFFFFFF : 0xFF9A9AAC);
+			Ui.glass(ctx, x, y, CARD_W, CARD_H, ((0x18 + (int) (0x20 * light)) << 24) | 0xFFFFFF);
+			Ui.round(ctx, x, y + CARD_H - 14, CARD_W, 14, on ? 0xE0000000 | rgb : 0x60000000);
+			ctx.drawItem(icon(m), x + CARD_W / 2 - 8, y + 4 - Math.round(light * 2));
+			ctx.drawCenteredTextWithShadow(textRenderer, m.name, x + CARD_W / 2, y + 21, on || m.setting() ? 0xFFFFFFFF : 0xFFAEB2C0);
 
-			boolean toggle = !m.setting();
-			String o = m == Modules.OFFGUARD || m == Modules.OPENSOUNDS ? "..." : m.optionName();
-			int right = x + MODULE_W - (toggle ? 24 : 5);
-			if (textRenderer.getWidth(m.name) + textRenderer.getWidth(o) + 14 < right - x) {
-				ctx.drawTextWithShadow(textRenderer, o, right - textRenderer.getWidth(o), y + 4, accent);
-			}
-			if (toggle) {
-				float now = approach(switches.getOrDefault(m, m.enabled ? 1f : 0f), m.enabled ? 1f : 0f, step);
-				switches.put(m, now);
-				round(ctx, x + MODULE_W - 20, y + 4, 16, 8, m.enabled ? 0xE0000000 | rgb : 0x50FFFFFF);
-				round(ctx, x + MODULE_W - 19 + Math.round(now * 8), y + 5, 6, 6, 0xFFFFFFFF);
-			}
+			String value = m == Modules.OFFGUARD || m == Modules.OPENSOUNDS || m == Modules.FPSMODE ? "Öffnen" : m.optionName();
+			if (m == Modules.FPSMODE) value = "Anwenden";
+			String bar = m.setting() ? value : (m.enabled ? "AN" : "AUS") + (m.options.length > 0 ? "  |  " + value : "");
+			if (m == Modules.OFFGUARD) bar = (m.enabled ? "AN" : "AUS") + "  |  Items";
+			ctx.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(bar, CARD_W - 6), x + CARD_W / 2,
+					y + CARD_H - 11, 0xFFFFFFFF);
+		}
+		if (rows > ROWS) {
+			int track = ROWS * (CARD_H + GAP) - GAP;
+			int thumb = track * ROWS / rows;
+			int ty = winY + TOP + 6 + (track - thumb) * scroll / (rows - ROWS);
+			Ui.round(ctx, winX + W - 5, ty, 3, thumb, 0x90FFFFFF);
 		}
 		ctx.getMatrices().popMatrix();
 
-		String hint = hovered == null ? "Linksklick: an/aus   Rechtsklick: Option   Ziehen: verschieben"
-				: hovered.options.length == 0 ? hovered.info : hovered.info + "  [" + hovered.optionName() + "]";
-		ctx.drawCenteredTextWithShadow(textRenderer, hint, width / 2, height - 14, 0xFFFFFFFF);
-	}
+		search.setX(winX + W - 118);
+		search.setY(winY + 12);
+		search.render(ctx, mx, my, delta);
 
-	private static float approach(float value, float goal, float step) {
-		return value < goal ? Math.min(goal, value + step) : Math.max(goal, value - step);
-	}
-
-	/** Glaskachel: durchsichtige Füllung mit feinem hellem Rand oben. */
-	private static void glass(DrawContext ctx, int x, int y, int w, int h, int fill, int edge) {
-		round(ctx, x, y, w, h, fill);
-		ctx.fill(x + 2, y, x + w - 2, y + 1, edge);
-	}
-
-	/** Rechteck mit abgerundeten Ecken. */
-	private static void round(DrawContext ctx, int x, int y, int w, int h, int color) {
-		ctx.fill(x + 2, y, x + w - 2, y + 1, color);
-		ctx.fill(x + 1, y + 1, x + w - 1, y + 2, color);
-		ctx.fill(x, y + 2, x + w, y + h - 2, color);
-		ctx.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
-		ctx.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
-	}
-
-	private int moduleX(int i) {
-		return winX + SIDE + (i % 2) * (MODULE_W + 4);
-	}
-
-	private int moduleY(int i) {
-		return winY + HEADER + 5 + (i / 2) * ROW;
+		String hint = hovered == null ? "Linksklick: an/aus   Rechtsklick: Option   Mausrad: scrollen" : hovered.info;
+		ctx.drawCenteredTextWithShadow(textRenderer, hint, width / 2, height - 12, 0xFFFFFFFF);
 	}
 
 	private void outline(DrawContext ctx, int x, int y, int w, int h, int color) {
@@ -187,24 +206,32 @@ public final class ClickGui extends Screen {
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
 		int button = click.button();
+		if (inside(winX + W - 124, winY + 7, 116, 18)) {
+			setFocused(search);
+			return true;
+		}
+		setFocused(null);
 		if (inside(winX, winY, W, H)) {
-			if (inside(winX, winY, W, HEADER)) {
+			if (inside(winX, winY, W, TOP)) {
 				dragWindow = true;
 				offX = mouseX - winX;
 				offY = mouseY - winY;
 				return true;
 			}
 			for (int c = 0; c < CATS.length; c++) {
-				if (inside(winX + 5, winY + HEADER + 5 + c * TAB, SIDE - 10, TAB - 2)) tab = c;
+				if (inside(winX + 6, winY + 34 + c * 24, SIDE - 10, 21)) {
+					tab = c;
+					scroll = 0;
+					search.setText("");
+					return true;
+				}
 			}
-			int i = 0;
-			for (Module m : Modules.ALL) {
-				if (m.category != CATS[tab]) continue;
-				int x = moduleX(i), y = moduleY(i);
-				i++;
-				if (!inside(x, y, MODULE_W, ROW - 2)) continue;
-				click(m, button);
-				return true;
+			List<Module> list = shown();
+			for (int i = 0; i < list.size(); i++) {
+				if (visible(i) && inside(cardX(i), cardY(i), CARD_W, CARD_H)) {
+					use(list.get(i), button);
+					break;
+				}
 			}
 			return true;
 		}
@@ -219,9 +246,11 @@ public final class ClickGui extends Screen {
 		return false;
 	}
 
-	private void click(Module m, int button) {
+	private void use(Module m, int button) {
 		if (m == Modules.OPENSOUNDS) {
 			Util.getOperatingSystem().open(Sounds.FOLDER);
+		} else if (m == Modules.FPSMODE) {
+			Modules.applyFpsMode();
 		} else if (m.setting()) {
 			m.nextOption(button == 1 ? -1 : 1);
 		} else if (button != 1) {
@@ -230,8 +259,14 @@ public final class ClickGui extends Screen {
 			client.setScreen(new OffhandScreen());
 		} else {
 			m.nextOption(1);
-			if (m.category == Module.Category.SOUNDS) Sounds.preview(m); // direkt reinhören
+			if (m.category == Module.Category.SOUNDS) Sounds.preview(m);
 		}
+	}
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+		scroll = Math.max(0, scroll - (int) Math.signum(vertical));
+		return true;
 	}
 
 	@Override
@@ -260,7 +295,7 @@ public final class ClickGui extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyInput input) {
-		if (EternalVisuals.menuKey.matchesKey(input)) {
+		if (!search.isFocused() && EternalVisuals.menuKey.matchesKey(input)) {
 			close();
 			return true;
 		}

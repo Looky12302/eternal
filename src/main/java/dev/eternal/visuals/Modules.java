@@ -113,6 +113,51 @@ public final class Modules {
 			"Zeigt, wenn dein nächster Schlag ein Crit wäre"));
 	public static final Module KD = widget("kd", "K/D Zähler", "Kills und Tode seit dem Beitreten", 0f, 0.48f);
 
+	public static final Module HUDSTYLE = client("hudstyle", "HUD Stil", "Hintergrund der HUD-Elemente", "Glas", "Dunkel", "Kräftig", "Ohne");
+	public static final Module HUDCORNERS = client("hudcorners", "HUD Ecken", "Form der HUD-Elemente", "Rund", "Eckig");
+	public static final Module HUDEDGE = client("hudedge", "HUD Rand", "Farbiger Strich links", "Farbe", "Weiß", "Ohne");
+	public static final Module TITLE = client("titlescreen", "Startbildschirm", "Eigenes Hauptmenü", "An", "Aus");
+	public static final Module HUDTEXT = client("hudtext", "HUD Schrift", "Schriftfarbe im HUD", "Weiß", "Farbe");
+	public static final Module RAINBOW = client("rainbowspeed", "Rainbow Tempo", "Wie schnell Rainbow wechselt", "Normal", "Schnell", "Langsam");
+	public static final Module ANIMATIONS = client("animations", "Animationen", "Bewegungen im Menü", "An", "Aus");
+	public static final Module DIM = client("menudim", "Abdunkeln", "Wie dunkel das Spiel hinter dem Menü wird", "Leicht", "Stark", "Aus");
+	public static final Module FPSMODE = client("fpsmode", "FPS Modus", "Schaltet alle aufwendigen Effekte aus");
+
+	public static final Module VIGNETTE = add("vignette", "Vignette", false, "Farbiger Bildrand", "Leicht", "Mittel", "Stark");
+	public static final Module BARS = add("cinebars", "Kinobalken", false, "Schwarze Balken oben und unten", "Schmal", "Breit");
+	public static final Module SPEEDLINES = add("speedlines", "Speed Lines", true, "Streifen am Rand bei hohem Tempo");
+	public static final Module HANDPOS = add("handpos", "Hand Position", false, "Wo die Items im Bild liegen", "Tiefer", "Weiter weg", "Zur Mitte");
+	public static final Module FOOTSTEPS = effect("footsteps", "Fußspuren", "Leuchtende Spuren hinter dir");
+	public static final Module LANDRING = effect("landring", "Landering", "Ring, wenn du nach einem Sprung landest");
+
+	public static int hudBackground() {
+		return switch (HUDSTYLE.option) {
+			case 1 -> 0x90101018;
+			case 2 -> 0xD0080810;
+			case 3 -> 0;
+			default -> 0x60202436;
+		};
+	}
+
+	public static int hudText() {
+		return HUDTEXT.option == 0 ? 0xFFFFFFFF : uiAccent();
+	}
+
+	/** FPS Modus: alles Aufwendige auf einen Klick aus. */
+	static void applyFpsMode() {
+		for (Module m : new Module[] {SPARKS, ATMOSPHERE, SKYRING, AURORA, STARS, TRAIL, SKY, AURA, ORBIT, WINGS,
+				FOOTSTEPS, SPEEDLINES, VIGNETTE, SKELETON, SHADOW, GHOSTS, BLOOM}) {
+			m.enabled = false;
+		}
+		BLUR.option = 1;
+	}
+
+	public static final Module SKELETON = effect("skeleton", "Leuchtskelett", "Strichmännchen über dem Skin, nur bei Sichtkontakt", "Alle Spieler", "Nur ich");
+	public static final Module SHADOW = effect("sunshadow", "Sonnenschatten", "Schatten in Menschenform, auf ebenem Boden");
+	public static final Module GHOSTS = effect("targetghosts", "Ziel Geister", "Lichtgeister um deinen Gegner");
+	public static final Module BLOOM = effect("bloom", "Glühen", "Leuchtschein um Funken, Blitze und Ringe");
+	public static final Module NOSHADE = add("noshade", "No Shading", false, "Alle Blockseiten gleich hell");
+
 	private static Module sound(String id, String name, String info) {
 		return register(new Module(id, name, Category.SOUNDS, false, info, "Huhn", "Alarm", "Glocke", "Laser", "Retro", "Bass"));
 	}
@@ -160,10 +205,14 @@ public final class Modules {
 		return color == MORE_COLORS[1] ? 0xFF8C8C98 : color;
 	}
 
+	private static long rainbowTime() {
+		return RAINBOW.option == 0 ? 6000L : RAINBOW.option == 1 ? 2500L : 14000L;
+	}
+
 	public static int accent() {
 		if (THEME.option < COLORS.length) return COLORS[THEME.option];
 		if (THEME.option >= 5) return MORE_COLORS[Math.min(THEME.option - 5, MORE_COLORS.length - 1)];
-		float hue = (System.currentTimeMillis() % 6000L) / 6000f;
+		float hue = (System.currentTimeMillis() % rainbowTime()) / (float) rainbowTime();
 		return 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.6f, 1f);
 	}
 }

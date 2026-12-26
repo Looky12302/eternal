@@ -30,6 +30,21 @@ public final class EternalTitle extends Screen {
 
 	@Override
 	public void renderBackground(DrawContext ctx, int mx, int my, float delta) {
+		background(ctx, width, height);
+	}
+
+	/** true = Menüs sollen im Eternal-Look erscheinen. */
+	public static boolean styled() {
+		return Modules.TITLE.option == 0 && !useVanilla;
+	}
+
+	public static void button(DrawContext ctx, int x, int y, int w, int h, boolean hover, boolean active) {
+		int rgb = Modules.uiAccent() & 0x00FFFFFF;
+		Ui.glass(ctx, x, y, w, h, hover ? 0x90000000 | rgb : active ? 0x50000000 | rgb : 0x40202028);
+		if (hover) ctx.fill(x + 4, y + h - 2, x + w - 4, y + h - 1, Modules.uiAccent());
+	}
+
+	public static void background(DrawContext ctx, int width, int height) {
 		long now = System.currentTimeMillis();
 		int rgb = Modules.uiAccent() & 0x00FFFFFF;
 		ctx.fillGradient(0, 0, width, height, 0xFF07070F, 0xFF12101F);

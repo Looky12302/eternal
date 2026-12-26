@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.eternal.visuals.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["GameRendererMixin", "OverlayMixin", "InGameHudMixin", "MouseMixin", "ClientWorldMixin", "SimpleOptionAccessor", "HeldItemRendererMixin", "CrystalMixin", "AnchorMixin", "OffhandSwapMixin", "OffhandClickMixin", "TotemPopMixin", "SkyMixin", "FogMixin"],
+  "client": ["GameRendererMixin", "OverlayMixin", "InGameHudMixin", "MouseMixin", "ClientWorldMixin", "SimpleOptionAccessor", "HeldItemRendererMixin", "CrystalMixin", "AnchorMixin", "OffhandSwapMixin", "OffhandClickMixin", "TotemPopMixin", "SkyMixin", "FogMixin", "SwingMixin", "MenuBackgroundMixin", "MenuButtonMixin"],
   "injectors": { "defaultRequire": 0 }
 }

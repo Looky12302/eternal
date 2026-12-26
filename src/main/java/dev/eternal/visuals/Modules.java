@@ -158,6 +158,18 @@ public final class Modules {
 	public static final Module BLOOM = effect("bloom", "Glühen", "Leuchtschein um Funken, Blitze und Ringe");
 	public static final Module NOSHADE = add("noshade", "No Shading", false, "Alle Blockseiten gleich hell");
 
+	public static final Module SWING = add("swingspeed", "Swing Speed", false, "Tempo deiner Schlag-Animation", "Langsam", "Sehr langsam", "Schnell");
+
+	public static final Module MOUSE = hud("mouse", "Maus Anzeige", true, "Mausbewegung und Maustasten").at(0.14f, 0.74f);
+	public static final Module COMPASSBAR = hud("compassbar", "Kompass", true, "Himmelsrichtungen oben im Bild").at(0.5f, 0.15f);
+	public static final Module HELD = hud("helditem", "Item Anzeige", true, "Anzahl oder Haltbarkeit in der Hand").at(0.66f, 0.93f);
+	public static final Module BIOME = hud("biome", "Biom", false, "Aktuelles Biom").at(0f, 0.54f);
+	public static final Module DAY = hud("day", "Tag und Zeit", false, "Minecraft-Tag und Uhrzeit").at(0f, 0.59f);
+	public static final Module RAM = hud("ram", "RAM", false, "Belegter Arbeitsspeicher").at(0f, 0.64f);
+	public static final Module SERVER = hud("server", "Server", false, "Adresse des Servers").at(0.75f, 0f);
+	public static final Module PLAYTIME = hud("playtime", "Spielzeit", false, "Zeit seit dem Start").at(0.75f, 0.06f);
+	public static final Module SATURATION = hud("saturation", "Sättigung", false, "Versteckter Sättigungswert").at(0f, 0.69f);
+
 	private static Module sound(String id, String name, String info) {
 		return register(new Module(id, name, Category.SOUNDS, false, info, "Huhn", "Alarm", "Glocke", "Laser", "Retro", "Bass"));
 	}

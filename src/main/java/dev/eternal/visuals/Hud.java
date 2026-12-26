@@ -103,6 +103,7 @@ public final class Hud {
 		if (Modules.ARMOR.enabled) armor(ctx, mc, tr, editing);
 		if (Modules.POTIONS.enabled) lines(ctx, tr, Modules.POTIONS, potions, editing ? "Potion HUD" : null, accent);
 		Pvp.render(ctx, mc, tr, accent, editing);
+		Info.render(ctx, mc, tr, accent);
 		Smp.renderHud(ctx, mc, tr, accent, editing);
 		if (Modules.LIST.enabled) lines(ctx, tr, Modules.LIST, list, editing ? "Modulliste" : null, accent);
 	}

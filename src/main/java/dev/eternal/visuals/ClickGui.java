@@ -30,7 +30,8 @@ public final class ClickGui extends Screen {
 			Map.entry("lowshield", Items.SHIELD), Map.entry("offhandguard", Items.TOTEM_OF_UNDYING), Map.entry("crystal", Items.END_CRYSTAL),
 			Map.entry("anchor", Items.RESPAWN_ANCHOR), Map.entry("mace", Items.MACE), Map.entry("skeleton", Items.BONE),
 			Map.entry("sunshadow", Items.SUNFLOWER), Map.entry("noshade", Items.WHITE_CONCRETE), Map.entry("chinahat", Items.LEATHER_HELMET),
-			Map.entry("wings", Items.ELYTRA), Map.entry("lightning", Items.LIGHTNING_ROD), Map.entry("zoom", Items.SPYGLASS));
+			Map.entry("wings", Items.ELYTRA), Map.entry("lightning", Items.LIGHTNING_ROD), Map.entry("zoom", Items.SPYGLASS),
+			Map.entry("swingspeed", Items.DIAMOND_SWORD), Map.entry("compassbar", Items.COMPASS), Map.entry("day", Items.CLOCK));
 	private static int winX = -1, winY, tab = 1, scroll;
 
 	private int mouseX, mouseY, offX, offY;

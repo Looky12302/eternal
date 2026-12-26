@@ -36,7 +36,7 @@ public final class Modules {
 	public static final Module LIGHTNING = effect("lightning", "Blitze", "Blitz am Gegner, nur für dich sichtbar", "Kill", "Treffer");
 	public static final Module SPARKS = effect("sparks", "Funken", "Funken in der Luft", "Wenig", "Mittel", "Viel");
 
-	public static final Module THEME = client("theme", "Farbe", "Rechtsklick wechselt die Farbe", "Violett", "Cyan", "Rot", "Grün", "Rainbow");
+	public static final Module THEME = client("theme", "Farbe", "Rechtsklick wechselt die Farbe", "Violett", "Cyan", "Rot", "Grün", "Rainbow", "Weiß", "Schwarz", "Pink", "Orange", "Gelb", "Blau");
 
 	public static final Module CRYSTAL = register(new Module("crystal", "Crystal Optimizer", Category.PVP, false,
 			"Geschlagene Crystals verschwinden sofort. Serverregeln prüfen!"));
@@ -92,6 +92,12 @@ public final class Modules {
 	public static final Module ITEMCD = widget("itemcooldowns", "Item Cooldowns", "Restzeit für Perle, Wind Charge und Schild", 0.66f, 0.8f);
 	public static final Module ELYTRA = widget("elytra", "Elytra Anzeige", "Haltbarkeit deiner Elytra", 0f, 0.42f);
 
+	public static final Module HEARTS = register(new Module("hearts", "Herzen Anzeige", Category.PVP, true,
+			"Herzen über den Köpfen, nur bei Sichtkontakt. Serverregeln prüfen!", "Spieler", "Alle"));
+	public static final Module ATMOSPHERE = effect("atmosphere", "Atmosphäre", "Partikel in der Welt", "Schnee", "Blüten", "Glühwürmchen");
+	public static final Module SKYRING = effect("skyring", "Himmelsring", "Drehender Ring am Himmel in deiner Farbe");
+	public static final Module ORBIT = effect("orbit", "Splitter", "Kreisende Kristallsplitter, sichtbar mit F5");
+
 	private static Module smp(String id, String name, String info, float x, float y) {
 		Module m = register(new Module(id, name, Category.SMP, true, info)).at(x, y);
 		m.draggable = true;
@@ -127,8 +133,17 @@ public final class Modules {
 
 	private static final int[] COLORS = {0xFF9B6CFF, 0xFF35D6FF, 0xFFFF5567, 0xFF4DEB8C};
 
+	private static final int[] MORE_COLORS = {0xFFF4F4FF, 0xFF101014, 0xFFFF6EC7, 0xFFFF9A33, 0xFFFFE14D, 0xFF4A7BFF};
+
+	/** Farbe für Menü und HUD: Schwarz wäre dort unlesbar, deshalb Grau. */
+	public static int uiAccent() {
+		int color = accent();
+		return color == MORE_COLORS[1] ? 0xFF8C8C98 : color;
+	}
+
 	public static int accent() {
 		if (THEME.option < COLORS.length) return COLORS[THEME.option];
+		if (THEME.option >= 5) return MORE_COLORS[Math.min(THEME.option - 5, MORE_COLORS.length - 1)];
 		float hue = (System.currentTimeMillis() % 6000L) / 6000f;
 		return 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.6f, 1f);
 	}

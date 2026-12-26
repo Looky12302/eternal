@@ -84,7 +84,7 @@ public final class Hud {
 			update(mc, tr, now);
 		}
 
-		int accent = Modules.accent();
+		int accent = Modules.uiAccent();
 		if (Modules.WATERMARK.enabled) {
 			String mark = "∞";
 			String name = "Eternal Visuals";

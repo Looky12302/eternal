@@ -203,6 +203,7 @@ public final class Effects {
 		if (showTrail) trail(buf, m, cam, rgb);
 		Fx.render(mc, buf, m, cam, now, rgb);
 		Smp.renderWorld(mc, buf, m, cam, rgb);
+		World3d.render(mc, buf, m, cam, now, rgb);
 	}
 
 	private static void vertex(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double x, double y, double z, int argb) {

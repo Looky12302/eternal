@@ -63,7 +63,7 @@ public final class OffhandScreen extends Screen {
 		mouseX = mx;
 		mouseY = my;
 		ctx.fill(0, 0, width, height, 0x90000000);
-		int accent = Modules.accent();
+		int accent = Modules.uiAccent();
 		ctx.drawCenteredTextWithShadow(textRenderer, "Erlaubte Offhand-Items", width / 2, 18, accent);
 		ItemStack hovered = null;
 		for (int i = 0; i < items.size(); i++) {

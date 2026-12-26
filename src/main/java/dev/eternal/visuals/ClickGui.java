@@ -55,7 +55,7 @@ public final class ClickGui extends Screen {
 		mouseX = mx;
 		mouseY = my;
 		ctx.fill(0, 0, width, height, 0x60000000);
-		int accent = Modules.accent();
+		int accent = Modules.uiAccent();
 
 		for (Module m : Modules.ALL) {
 			if (m.movable() && m.enabled && m.w > 0) outline(ctx, hudX(m), hudY(m), m.w, m.h, m == dragHud ? accent : 0x80FFFFFF);

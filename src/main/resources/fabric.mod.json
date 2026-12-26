@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "eternalvisuals",
+  "version": "${version}",
+  "name": "Eternal Visuals",
+  "description": "Leichte Visual-Mod mit Client-Menü",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.eternal.visuals.EternalVisuals"] },
+  "mixins": ["eternalvisuals.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "1.21.11", "fabric-api": "*", "java": ">=21" }
+}

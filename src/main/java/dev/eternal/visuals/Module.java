@@ -1,0 +1,42 @@
+package dev.eternal.visuals;
+
+public final class Module {
+	public enum Category { HUD, VISUAL, CLIENT }
+
+	public final String id, name, info;
+	public final Category category;
+	public final String[] options;
+	public boolean enabled;
+	public int option;
+	/** Position als Anteil des freien Platzes (0..1), damit sie bei jeder Auflösung passt. */
+	public float x, y;
+	/** Zuletzt gezeichnete Grösse, fürs Verschieben im Menü. */
+	public int w, h;
+
+	Module(String id, String name, Category category, boolean enabled, String info, String... options) {
+		this.id = id;
+		this.name = name;
+		this.category = category;
+		this.enabled = enabled;
+		this.info = info;
+		this.options = options;
+	}
+
+	Module at(float x, float y) {
+		this.x = x;
+		this.y = y;
+		return this;
+	}
+
+	public boolean movable() {
+		return category == Category.HUD;
+	}
+
+	public String optionName() {
+		return options.length == 0 ? "" : options[option];
+	}
+
+	public void nextOption(int step) {
+		if (options.length > 0) option = Math.floorMod(option + step, options.length);
+	}
+}

@@ -1,0 +1,98 @@
+package dev.eternal.visuals;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
+
+import dev.eternal.visuals.mixin.SimpleOptionAccessor;
+
+public final class EternalVisuals implements ClientModInitializer {
+	public static KeyBinding menuKey, zoomKey;
+	public static float zoomFactor = 3f;
+	private static boolean zooming, smoothBefore, gammaApplied, first = true;
+
+	@Override
+	public void onInitializeClient() {
+		Config.load();
+		KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("eternalvisuals", "main"));
+		menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.menu",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+		zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.zoom",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
+
+		HudElementRegistry.addLast(Identifier.of("eternalvisuals", "hud"), Hud::render);
+		ClientTickEvents.END_CLIENT_TICK.register(EternalVisuals::tick);
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+			if (gammaApplied) setGamma(client, Config.originalGamma);
+			Config.save();
+		});
+	}
+
+	private static void tick(MinecraftClient mc) {
+		while (menuKey.wasPressed()) {
+			if (mc.currentScreen == null) mc.setScreen(new ClickGui());
+		}
+		if (first) {
+			first = false;
+			// Falls das Spiel mit aktivem Fullbright abgestürzt ist
+			if (!Modules.FULLBRIGHT.enabled && mc.options.getGamma().getValue() > 1.0) setGamma(mc, Config.originalGamma);
+		}
+		updateFullbright(mc);
+		if (Modules.TIME.enabled && mc.world != null) {
+			mc.world.setTime(mc.world.getTime(), chosenTime(), false);
+		}
+		Hud.tick(mc);
+	}
+
+	public static long chosenTime() {
+		return switch (Modules.TIME.option) {
+			case 0 -> 6000L;
+			case 1 -> 12800L;
+			case 2 -> 18000L;
+			default -> 23500L;
+		};
+	}
+
+	private static void updateFullbright(MinecraftClient mc) {
+		boolean want = Modules.FULLBRIGHT.enabled;
+		if (want == gammaApplied) return;
+		if (want) {
+			double current = mc.options.getGamma().getValue();
+			if (current <= 1.0) Config.originalGamma = current;
+			setGamma(mc, 16.0);
+		} else {
+			setGamma(mc, Config.originalGamma);
+		}
+		gammaApplied = want;
+		Config.save();
+	}
+
+	/** Setzt den Wert direkt, weil der normale Setter nur 0 bis 1 erlaubt. */
+	private static void setGamma(MinecraftClient mc, double value) {
+		((SimpleOptionAccessor) (Object) mc.options.getGamma()).eternal$setRawValue(value);
+	}
+
+	/** Wird pro Frame aus dem FOV-Mixin aufgerufen. */
+	public static boolean isZooming() {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		boolean now = Modules.ZOOM.enabled && mc.currentScreen == null && zoomKey != null && zoomKey.isPressed();
+		if (now != zooming) {
+			zooming = now;
+			if (now) {
+				zoomFactor = new float[] {3f, 4f, 6f}[Modules.ZOOM.option];
+				smoothBefore = mc.options.smoothCameraEnabled;
+				mc.options.smoothCameraEnabled = true;
+			} else {
+				mc.options.smoothCameraEnabled = smoothBefore;
+			}
+		}
+		return now;
+	}
+}

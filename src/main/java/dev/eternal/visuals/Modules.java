@@ -1,0 +1,56 @@
+package dev.eternal.visuals;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import dev.eternal.visuals.Module.Category;
+
+public final class Modules {
+	public static final List<Module> ALL = new ArrayList<>();
+
+	public static final Module WATERMARK = hud("watermark", "Watermark", true, "Logo oben links").at(0f, 0f);
+	public static final Module FPS = hud("fps", "FPS", true, "FPS und Frametime").at(0f, 0.06f);
+	public static final Module COORDS = hud("coords", "Koordinaten", true, "Position und Blickrichtung").at(0f, 0.11f);
+	public static final Module PING = hud("ping", "Ping", false, "Latenz zum Server").at(0f, 0.16f);
+	public static final Module CPS = hud("cps", "CPS", true, "Klicks pro Sekunde (links | rechts)").at(0f, 0.21f);
+	public static final Module SPEED = hud("speed", "Speed", false, "Blöcke pro Sekunde").at(0f, 0.26f);
+	public static final Module CLOCK = hud("clock", "Uhrzeit", false, "Echte Uhrzeit").at(0f, 0.31f);
+	public static final Module KEYS = hud("keystrokes", "Keystrokes", true, "WASD, Leertaste, Maus").at(0.01f, 0.72f);
+	public static final Module ARMOR = hud("armor", "Armor HUD", true, "Rüstung mit Haltbarkeit").at(0.72f, 0.93f);
+	public static final Module POTIONS = hud("potions", "Potion HUD", true, "Aktive Effekte").at(1f, 0.55f);
+	public static final Module LIST = hud("modulelist", "Modulliste", true, "Aktive Visuals oben rechts").at(1f, 0f);
+
+	public static final Module ZOOM = add("zoom", "Zoom", true, "Taste C halten, Mausrad ändert die Stärke", "3x", "4x", "6x");
+	public static final Module FULLBRIGHT = add("fullbright", "Fullbright", false, "Alles hell");
+	public static final Module NOHURTCAM = add("nohurtcam", "No Hurt Cam", true, "Kein Wackeln bei Schaden");
+	public static final Module LOWFIRE = add("lowfire", "Low Fire", true, "Feuer tiefer im Bild", "Mittel", "Tief");
+	public static final Module CROSSHAIR = add("crosshair", "Crosshair", false, "Eigenes Fadenkreuz", "Plus", "Punkt", "Kreuz+Punkt");
+	public static final Module TIME = add("time", "Time Changer", false, "Tageszeit nur für dich", "Mittag", "Abend", "Nacht", "Morgen");
+
+	public static final Module THEME = client("theme", "Farbe", "Rechtsklick wechselt die Farbe", "Violett", "Cyan", "Rot", "Grün", "Rainbow");
+
+	private static Module hud(String id, String name, boolean on, String info) {
+		return register(new Module(id, name, Category.HUD, on, info));
+	}
+
+	private static Module add(String id, String name, boolean on, String info, String... options) {
+		return register(new Module(id, name, Category.VISUAL, on, info, options));
+	}
+
+	private static Module client(String id, String name, String info, String... options) {
+		return register(new Module(id, name, Category.CLIENT, true, info, options));
+	}
+
+	private static Module register(Module m) {
+		ALL.add(m);
+		return m;
+	}
+
+	private static final int[] COLORS = {0xFF9B6CFF, 0xFF35D6FF, 0xFFFF5567, 0xFF4DEB8C};
+
+	public static int accent() {
+		if (THEME.option < COLORS.length) return COLORS[THEME.option];
+		float hue = (System.currentTimeMillis() % 6000L) / 6000f;
+		return 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.6f, 1f);
+	}
+}

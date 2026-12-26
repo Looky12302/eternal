@@ -56,7 +56,8 @@ public final class Modules {
 	public static final Module TRAIL = effect("trail", "Trail", "Spur hinter dir, sichtbar mit F5");
 
 	public static final Module SKYCOLOR = register(new Module("customsky", "Custom Sky", Category.VISUAL, false,
-			"Eigene Himmelsfarbe mit Sternen", "Lila", "Pink", "Nacht", "Blutrot", "Menüfarbe"));
+			"Eigene Himmelsfarbe mit Sternen", "Lila", "Pink", "Nacht", "Blutrot", "Menüfarbe",
+			"Galaxie", "Nebula", "Sonnenuntergang", "Aurora Nacht"));
 	public static final Module FOG = register(new Module("customfog", "Nebel", Category.VISUAL, false,
 			"Nebel, der die Sicht begrenzt", "Leicht", "Mittel", "Dicht"));
 	public static final Module KILLFX = effect("killfx", "Kill Effekt", "Wenn dein Gegner stirbt", "Mega-Blitz", "Lichtturm", "Spirale", "Ringe", "Zufall");
@@ -73,7 +74,7 @@ public final class Modules {
 			"Kurzes X am Fadenkreuz beim Schlag"));
 
 	public static final Module HALO = effect("halo", "Heiligenschein", "Sichtbar mit F5");
-	public static final Module WINGS = effect("wings", "Flügel", "Schlagende Flügel, sichtbar mit F5");
+	public static final Module WINGS = effect("wings", "Flügel", "Federflügel, sichtbar mit F5", "Engel", "Dämon", "Neon");
 	public static final Module AURA = effect("aura", "Aura", "Leuchtender Kreis unter dir");
 	public static final Module AURORA = effect("aurora", "Polarlicht", "Lichtbänder am Himmel in deiner Farbe");
 	public static final Module STARS = effect("shootingstars", "Sternschnuppen", "Sternschnuppen am Himmel");

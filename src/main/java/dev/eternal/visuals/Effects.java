@@ -222,6 +222,7 @@ public final class Effects {
 		MatrixStack.Entry m = context.matrices().peek();
 		VertexConsumer buf = context.consumers().getBuffer(RenderLayers.debugQuads());
 		int rgb = Modules.accent() & 0x00FFFFFF;
+		Galaxy.render(mc, buf, m, cam, now);
 
 		if (hat) hat(mc, buf, m, cam, rgb);
 		for (Ring r : rings) ring(buf, m, cam, r, now, rgb);

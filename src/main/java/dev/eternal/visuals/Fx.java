@@ -46,7 +46,7 @@ final class Fx {
 				double y = p.y + mc.player.getHeight() + 0.3 + Math.sin(now / 400.0) * 0.04;
 				circle(buf, m, cam, p.x, y, p.z, 0.25, 0.36, 0xE0000000 | rgb, 0x30000000 | rgb);
 			}
-			if (Modules.WINGS.enabled) wings(mc, buf, m, cam, p, now, rgb);
+			if (Modules.WINGS.enabled) Wings.render(mc, buf, m, cam, p, now, rgb);
 		}
 		if (Modules.AURA.enabled) {
 			double pulse = 0.75 + Math.sin(now / 300.0) * 0.1;
@@ -134,32 +134,6 @@ final class Fx {
 			double x2, double y2, double z2, double w, int c) {
 		Effects.quad(buf, m, cam, x1 - w, y1, z1, c, x1 + w, y1, z1, c, x2 + w, y2, z2, c, x2 - w, y2, z2, c);
 		Effects.quad(buf, m, cam, x1, y1, z1 - w, c, x1, y1, z1 + w, c, x2, y2, z2 + w, c, x2, y2, z2 - w, c);
-	}
-
-	/** Zwei schlagende Flügel aus Federn am Rücken. */
-	private static void wings(MinecraftClient mc, VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, Vec3d p,
-			long now, int rgb) {
-		double yaw = Math.toRadians(mc.player.bodyYaw);
-		double fx = -Math.sin(yaw), fz = Math.cos(yaw); // Blickrichtung
-		double rx = -fz, rz = fx; // rechts
-		double flap = 0.35 + Math.sin(now / 250.0) * 0.25;
-		double baseY = p.y + mc.player.getHeight() * 0.68;
-		int inner = 0xD0FFFFFF, outer = 0x50000000 | rgb;
-
-		for (int side = -1; side <= 1; side += 2) {
-			double sx = rx * side * Math.cos(flap) - fx * Math.sin(flap);
-			double sz = rz * side * Math.cos(flap) - fz * Math.sin(flap);
-			double ox = p.x - fx * 0.22, oz = p.z - fz * 0.22;
-			for (int f = 0; f < 5; f++) {
-				double length = 1.3 - f * 0.17;
-				double lift = 0.65 - f * 0.27;
-				Effects.quad(buf, m, cam,
-						ox, baseY - f * 0.06, oz, inner,
-						ox + sx * length * 0.6, baseY + lift * 0.8, oz + sz * length * 0.6, outer,
-						ox + sx * length, baseY + lift, oz + sz * length, outer,
-						ox + sx * length * 0.55, baseY + lift * 0.3 - 0.18, oz + sz * length * 0.55, outer);
-			}
-		}
 	}
 
 	private static void aurora(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now, int rgb) {

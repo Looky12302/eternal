@@ -7,9 +7,13 @@ import net.minecraft.client.MinecraftClient;
 public final class Sky {
 	private static final int[] COLORS = {0x5B2A8C, 0xC0508F, 0x0B0B2A, 0x7A1420};
 
+	// Grundfarben für Galaxie, Nebula, Sonnenuntergang, Aurora Nacht
+	private static final int[] SPACE = {0x07051A, 0x140A2C, 0x7A4A8C, 0x051826};
+
 	public static int color() {
 		int option = Modules.SKYCOLOR.option;
 		if (option < COLORS.length) return COLORS[option];
+		if (option >= 5) return SPACE[Math.min(option - 5, SPACE.length - 1)];
 		int c = Modules.accent();
 		// Menüfarbe, etwas abgedunkelt
 		return (((c >> 16 & 255) * 3 / 5) << 16) | (((c >> 8 & 255) * 3 / 5) << 8) | ((c & 255) * 3 / 5);

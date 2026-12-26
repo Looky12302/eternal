@@ -1,0 +1,27 @@
+ETERNAL VISUALS - Fabric 1.21.11
+
+JAR BAUEN (Windows)
+1. JDK 21 installieren: https://adoptium.net  (beim Installieren "Set JAVA_HOME" aktivieren)
+2. ZIP vollständig entpacken
+3. Doppelklick auf BAUEN.bat. Falls Windows sie blockiert: im Ordner cmd öffnen und eingeben:
+   java -jar gradle\wrapper\gradle-wrapper.jar build
+4. Fertige Datei: build\libs\eternalvisuals-1.0.0.jar
+
+OHNE INSTALLATION (GitHub)
+1. Auf github.com ein neues Repository erstellen
+2. Den INHALT des entpackten Ordners hochladen (inklusive Ordner .github)
+3. Tab "Actions" > build > neuester Lauf > unten "EternalVisuals-Jar" herunterladen
+
+INSTALLIEREN
+Die Jar in den Mods-Ordner deines 1.21.11-Fabric-Profils in OneClient legen.
+Fabric API muss ebenfalls installiert sein.
+
+BEDIENUNG
+Rechte Shift-Taste  Menü
+Linksklick          Modul an/aus
+Rechtsklick         Option wechseln
+Ziehen              Fenster und HUD-Elemente verschieben
+C halten            Zoom (Mausrad: Stärke)
+
+HINWEIS
+Manche Server haben eigene Regeln für Mods (z. B. Fullbright). Vor dem Spielen kurz prüfen.

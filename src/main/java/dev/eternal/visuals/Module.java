@@ -7,6 +7,8 @@ public final class Module {
 	public final Category category;
 	public final String[] options;
 	public boolean enabled;
+	/** HUD-Element ausserhalb der HUD-Kategorie, das man verschieben kann. */
+	boolean draggable;
 	public int option;
 	/** Position als Anteil des freien Platzes (0..1), damit sie bei jeder Auflösung passt. */
 	public float x, y;
@@ -29,7 +31,7 @@ public final class Module {
 	}
 
 	public boolean movable() {
-		return category == Category.HUD;
+		return category == Category.HUD || draggable;
 	}
 
 	public String optionName() {

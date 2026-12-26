@@ -1,0 +1,147 @@
+package dev.eternal.visuals;
+
+import java.util.Locale;
+
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.EntityHitResult;
+
+/** PvP-Anzeigen. Sie zeigen nur Infos an und klicken oder zielen nie für dich. */
+public final class Pvp {
+	private static final int BG = 0x90101018, WHITE = 0xFFFFFFFF, RED = 0xFFFF5555, GREEN = 0xFF55FF88;
+	private static final Item[] ITEMS = {Items.TOTEM_OF_UNDYING, Items.END_CRYSTAL, Items.OBSIDIAN, Items.RESPAWN_ANCHOR,
+			Items.GLOWSTONE, Items.ENDER_PEARL, Items.GOLDEN_APPLE, Items.WIND_CHARGE};
+	private static final ItemStack[] ICONS = new ItemStack[ITEMS.length];
+	private static final int[] counts = new int[ITEMS.length];
+
+	private static LivingEntity attacked;
+	private static long attackedAt;
+	private static double peakY;
+	private static float fall;
+
+	static void init() {
+		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+			if (world instanceof net.minecraft.client.world.ClientWorld && entity instanceof LivingEntity living) {
+				attacked = living;
+				attackedAt = System.currentTimeMillis();
+				if (Modules.HITPARTICLES.enabled) Effects.burst(living);
+			}
+			return ActionResult.PASS;
+		});
+	}
+
+	/** Der zuletzt geschlagene Gegner (6 Sekunden) oder null. */
+	static LivingEntity recentTarget() {
+		if (attacked == null || attacked.isDead() || attacked.isRemoved()
+				|| System.currentTimeMillis() - attackedAt > 6000) return null;
+		return attacked;
+	}
+
+	static void tick(MinecraftClient mc) {
+		if (mc.player == null) return;
+
+		if (mc.player.isOnGround() || mc.player.isTouchingWater() || mc.player.isGliding() || mc.player.isClimbing()
+				|| mc.player.getAbilities().flying || mc.player.getVelocity().y > 0) {
+			peakY = mc.player.getY();
+		}
+		fall = (float) Math.max(0, peakY - mc.player.getY());
+
+		if (!Modules.COUNTER.enabled) return;
+		java.util.Arrays.fill(counts, 0);
+		for (int slot = 0; slot < 36; slot++) count(mc.player.getInventory().getStack(slot));
+		count(mc.player.getOffHandStack());
+	}
+
+	private static void count(ItemStack stack) {
+		for (int i = 0; i < ITEMS.length; i++) {
+			if (stack.isOf(ITEMS[i])) counts[i] += stack.getCount();
+		}
+	}
+
+	static void render(DrawContext ctx, MinecraftClient mc, TextRenderer tr, int accent, boolean editing) {
+		if (Modules.COUNTER.enabled) counter(ctx, tr);
+		if (Modules.TARGET.enabled) target(ctx, mc, tr, accent, editing);
+		if (Modules.MACE.enabled) mace(ctx, mc, tr, accent, editing);
+		if (Modules.COOLDOWN.enabled && mc.options.getPerspective().isFirstPerson() && mc.currentScreen == null) {
+			float progress = mc.player.getAttackCooldownProgress(0f);
+			if (progress < 1f) {
+				int x = ctx.getScaledWindowWidth() / 2 - 12, y = ctx.getScaledWindowHeight() / 2 + 10;
+				ctx.fill(x, y, x + 24, y + 3, BG);
+				ctx.fill(x, y, x + Math.round(24 * progress), y + 3, accent);
+			}
+		}
+	}
+
+	private static int px(DrawContext ctx, Module m) {
+		return Math.round(m.x * Math.max(0, ctx.getScaledWindowWidth() - m.w));
+	}
+
+	private static int py(DrawContext ctx, Module m) {
+		return Math.round(m.y * Math.max(0, ctx.getScaledWindowHeight() - m.h));
+	}
+
+	private static void counter(DrawContext ctx, TextRenderer tr) {
+		int shown = 1; // Totems werden immer angezeigt
+		for (int i = 1; i < ITEMS.length; i++) if (counts[i] > 0) shown++;
+		Module m = Modules.COUNTER;
+		m.w = shown * 20 + 2;
+		m.h = 28;
+		int x = px(ctx, m) + 2, y = py(ctx, m);
+		for (int i = 0; i < ITEMS.length; i++) {
+			if (i > 0 && counts[i] == 0) continue;
+			if (ICONS[i] == null) ICONS[i] = new ItemStack(ITEMS[i]);
+			ctx.drawItem(ICONS[i], x, y);
+			int color = i == 0 && counts[0] <= 1 ? RED : WHITE;
+			ctx.drawCenteredTextWithShadow(tr, Integer.toString(counts[i]), x + 8, y + 18, color);
+			x += 20;
+		}
+	}
+
+	private static void target(DrawContext ctx, MinecraftClient mc, TextRenderer tr, int accent, boolean editing) {
+		LivingEntity t = recentTarget();
+		if (t == null && mc.crosshairTarget instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity living) {
+			t = living;
+		}
+		Module m = Modules.TARGET;
+		m.w = 130;
+		m.h = 32;
+		int x = px(ctx, m), y = py(ctx, m);
+		if (t == null) {
+			if (editing) ctx.drawTextWithShadow(tr, "Target HUD", x + 6, y + 6, accent);
+			return;
+		}
+		float health = t.getHealth() + t.getAbsorptionAmount();
+		float part = Math.min(1f, t.getHealth() / Math.max(1f, t.getMaxHealth()));
+		double distance = Math.sqrt(t.getBoundingBox().squaredMagnitude(mc.player.getEyePos()));
+		boolean spear = Registries.ITEM.getId(mc.player.getMainHandStack().getItem()).getPath().endsWith("spear");
+		boolean inSpearRange = spear && distance >= 2.0 && distance <= 4.5;
+
+		ctx.fill(x, y, x + m.w, y + m.h, BG);
+		ctx.fill(x, y, x + 2, y + m.h, accent);
+		ctx.drawTextWithShadow(tr, t.getName().getString(), x + 7, y + 4, WHITE);
+		String info = String.format(Locale.ROOT, "%.1f HP   %.1f m", health, distance);
+		ctx.drawTextWithShadow(tr, info, x + 7, y + 15, inSpearRange ? GREEN : WHITE);
+		ctx.fill(x + 7, y + 27, x + m.w - 6, y + 29, 0xFF303040);
+		ctx.fill(x + 7, y + 27, x + 7 + Math.round((m.w - 13) * part), y + 29, accent);
+	}
+
+	private static void mace(DrawContext ctx, MinecraftClient mc, TextRenderer tr, int accent, boolean editing) {
+		Module m = Modules.MACE;
+		m.w = 96;
+		m.h = 13;
+		boolean holding = mc.player.getMainHandStack().isOf(Items.MACE);
+		if (!editing && (!holding || fall <= 1.5f)) return;
+		float bonus = fall <= 1.5f ? 0 : fall <= 3 ? 4 * fall : fall <= 8 ? 12 + 2 * (fall - 3) : 22 + (fall - 8);
+		int x = px(ctx, m), y = py(ctx, m);
+		ctx.fill(x, y, x + m.w, y + m.h, BG);
+		ctx.drawCenteredTextWithShadow(tr, String.format(Locale.ROOT, "Smash +%.0f", bonus), x + m.w / 2, y + 3, accent);
+	}
+}

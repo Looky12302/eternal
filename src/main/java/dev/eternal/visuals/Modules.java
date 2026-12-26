@@ -44,6 +44,23 @@ public final class Modules {
 	public static final Module ANCHOR = register(new Module("anchor", "Anchor Optimizer", Category.PVP, false,
 			"Gezündete Anchor verschwinden sofort. Serverregeln prüfen!"));
 
+	public static final Module COUNTER = widget("counter", "PvP Counter", "Totems, Crystals, Perlen und mehr", 0.22f, 0.93f);
+	public static final Module TARGET = widget("targethud", "Target HUD", "Leben und Abstand, grün in Spear-Reichweite", 0.5f, 0.68f);
+	public static final Module MACE = widget("mace", "Mace Helper", "Smash-Bonus beim Fallen (ohne Verzauberungen)", 0.5f, 0.6f);
+	public static final Module COOLDOWN = register(new Module("cooldown", "Cooldown-Balken", Category.PVP, true,
+			"Angriffs-Cooldown unter dem Fadenkreuz"));
+
+	public static final Module BLOCKHL = add("blockhighlight", "Block Highlight", true, "Anvisierter Block in deiner Farbe");
+	public static final Module HITPARTICLES = effect("hitparticles", "Hit Partikel", "Funken beim Treffer");
+	public static final Module TARGETRING = effect("targetring", "Target Ring", "Ring um den zuletzt geschlagenen Gegner");
+	public static final Module TRAIL = effect("trail", "Trail", "Spur hinter dir, sichtbar mit F5");
+
+	private static Module widget(String id, String name, String info, float x, float y) {
+		Module m = register(new Module(id, name, Category.PVP, true, info)).at(x, y);
+		m.draggable = true;
+		return m;
+	}
+
 	private static Module hud(String id, String name, boolean on, String info) {
 		return register(new Module(id, name, Category.HUD, on, info));
 	}

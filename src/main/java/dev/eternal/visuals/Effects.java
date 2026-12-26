@@ -13,7 +13,12 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.shape.VoxelShape;
 
 /** Effekte in der Welt: China Hat, Sprung-Shockwave, Blitze und Funken. Nur für dich sichtbar. */
 public final class Effects {
@@ -45,6 +50,14 @@ public final class Effects {
 	private static final List<Bolt> skyBolts = new ArrayList<>();
 	private static long nextSkyBolt;
 
+	private static final class Particle {
+		double x, y, z, vx, vy, vz;
+		long start;
+	}
+
+	private static final List<Particle> particles = new ArrayList<>();
+	private static final List<Vec3d> trail = new ArrayList<>();
+
 	private static LivingEntity target;
 	private static long targetTime, lastBolt, lastFrame;
 	private static boolean wasOnGround;
@@ -68,10 +81,19 @@ public final class Effects {
 			rings.clear();
 			bolts.clear();
 			skyBolts.clear();
+			particles.clear();
+			trail.clear();
 			target = null;
 			java.util.Arrays.fill(placed, false);
 		}
 		if (mc.player == null) return;
+
+		if (Modules.TRAIL.enabled) {
+			trail.add(new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ()));
+			while (trail.size() > 15) trail.remove(0);
+		} else {
+			trail.clear();
+		}
 
 		if (Modules.SKY.enabled && System.currentTimeMillis() >= nextSkyBolt) {
 			int pause = Modules.SKY.option == 0 ? 2500 : Modules.SKY.option == 1 ? 900 : 7000;
@@ -108,6 +130,21 @@ public final class Effects {
 		bolts.add(new Bolt(points, lastBolt));
 	}
 
+	static void burst(LivingEntity entity) {
+		long now = System.currentTimeMillis();
+		for (int i = 0; i < 14 && particles.size() < 80; i++) {
+			Particle p = new Particle();
+			p.x = entity.getX();
+			p.y = entity.getY() + entity.getHeight() * 0.6;
+			p.z = entity.getZ();
+			p.vx = (RANDOM.nextDouble() - 0.5) * 4;
+			p.vy = RANDOM.nextDouble() * 3;
+			p.vz = (RANDOM.nextDouble() - 0.5) * 4;
+			p.start = now;
+			particles.add(p);
+		}
+	}
+
 	/** Ein Blitz weit weg, der von oben herunter zuckt. */
 	private static void skyStrike(MinecraftClient mc) {
 		double angle = RANDOM.nextDouble() * Math.PI * 2;
@@ -139,7 +176,13 @@ public final class Effects {
 		bolts.removeIf(b -> now - b.start() > 350);
 		skyBolts.removeIf(b -> now - b.start() > 350);
 		boolean hat = Modules.HAT.enabled && !mc.options.getPerspective().isFirstPerson() && !mc.player.isInvisible();
-		if (!hat && !Modules.SPARKS.enabled && rings.isEmpty() && bolts.isEmpty() && skyBolts.isEmpty()) return;
+		particles.removeIf(p -> now - p.start > 500);
+		LivingEntity ringTarget = Modules.TARGETRING.enabled ? Pvp.recentTarget() : null;
+		BlockHitResult block = Modules.BLOCKHL.enabled && mc.crosshairTarget instanceof BlockHitResult hit
+				&& hit.getType() == HitResult.Type.BLOCK ? hit : null;
+		boolean showTrail = trail.size() > 1 && !mc.options.getPerspective().isFirstPerson();
+		if (!hat && !Modules.SPARKS.enabled && rings.isEmpty() && bolts.isEmpty() && skyBolts.isEmpty()
+				&& particles.isEmpty() && ringTarget == null && block == null && !showTrail) return;
 
 		Vec3d cam = context.worldState().cameraRenderState.pos;
 		MatrixStack.Entry m = context.matrices().peek();
@@ -151,6 +194,10 @@ public final class Effects {
 		for (Bolt b : bolts) bolt(buf, m, cam, b, 0.04, now, rgb);
 		for (Bolt b : skyBolts) bolt(buf, m, cam, b, 0.22, now, rgb);
 		if (Modules.SPARKS.enabled) sparks(buf, m, cam, seconds, now, rgb);
+		for (Particle p : particles) particle(buf, m, cam, p, seconds, now, rgb);
+		if (ringTarget != null) targetRing(mc, buf, m, cam, ringTarget, now, rgb);
+		if (block != null) highlight(mc, buf, m, cam, block, rgb);
+		if (showTrail) trail(buf, m, cam, rgb);
 	}
 
 	private static void vertex(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double x, double y, double z, int argb) {
@@ -181,6 +228,61 @@ public final class Effects {
 			double x1 = p.x + COS[i] * radius, z1 = p.z + SIN[i] * radius;
 			double x2 = p.x + COS[i + 1] * radius, z2 = p.z + SIN[i + 1] * radius;
 			quad(buf, m, cam, p.x, top, p.z, inner, x1, base, z1, outer, x2, base, z2, outer, p.x, top, p.z, inner);
+		}
+	}
+
+	private static void particle(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, Particle p, double seconds,
+			long now, int rgb) {
+		p.x += p.vx * seconds;
+		p.y += p.vy * seconds;
+		p.z += p.vz * seconds;
+		p.vy -= 9 * seconds;
+		int c = ((int) (255 * Math.max(0f, 1 - (now - p.start) / 500f)) << 24) | rgb;
+		double s = 0.05;
+		quad(buf, m, cam, p.x - s, p.y, p.z, c, p.x, p.y - s, p.z, c, p.x + s, p.y, p.z, c, p.x, p.y + s, p.z, c);
+		quad(buf, m, cam, p.x, p.y, p.z - s, c, p.x, p.y - s, p.z, c, p.x, p.y, p.z + s, c, p.x, p.y + s, p.z, c);
+	}
+
+	/** Ring, der am Gegner auf und ab wandert. */
+	private static void targetRing(MinecraftClient mc, VertexConsumer buf, MatrixStack.Entry m, Vec3d cam,
+			LivingEntity t, long now, int rgb) {
+		Vec3d p = t.getLerpedPos(mc.getRenderTickCounter().getTickProgress(true));
+		double y = p.y + t.getHeight() * (0.5 + 0.5 * Math.sin(now / 350.0));
+		int c = 0xD0000000 | rgb;
+		for (int i = 0; i < SEGMENTS; i++) {
+			quad(buf, m, cam,
+					p.x + COS[i] * 0.6, y, p.z + SIN[i] * 0.6, c,
+					p.x + COS[i] * 0.6, y + 0.06, p.z + SIN[i] * 0.6, c,
+					p.x + COS[i + 1] * 0.6, y + 0.06, p.z + SIN[i + 1] * 0.6, c,
+					p.x + COS[i + 1] * 0.6, y, p.z + SIN[i + 1] * 0.6, c);
+		}
+	}
+
+	private static void highlight(MinecraftClient mc, VertexConsumer buf, MatrixStack.Entry m, Vec3d cam,
+			BlockHitResult hit, int rgb) {
+		BlockPos pos = hit.getBlockPos();
+		VoxelShape shape = mc.world.getBlockState(pos).getOutlineShape(mc.world, pos);
+		if (shape.isEmpty()) return;
+		Box b = shape.getBoundingBox();
+		double e = 0.003;
+		double x1 = pos.getX() + b.minX - e, y1 = pos.getY() + b.minY - e, z1 = pos.getZ() + b.minZ - e;
+		double x2 = pos.getX() + b.maxX + e, y2 = pos.getY() + b.maxY + e, z2 = pos.getZ() + b.maxZ + e;
+		int c = 0x50000000 | rgb;
+		quad(buf, m, cam, x1, y1, z1, c, x2, y1, z1, c, x2, y1, z2, c, x1, y1, z2, c);
+		quad(buf, m, cam, x1, y2, z1, c, x2, y2, z1, c, x2, y2, z2, c, x1, y2, z2, c);
+		quad(buf, m, cam, x1, y1, z1, c, x2, y1, z1, c, x2, y2, z1, c, x1, y2, z1, c);
+		quad(buf, m, cam, x1, y1, z2, c, x2, y1, z2, c, x2, y2, z2, c, x1, y2, z2, c);
+		quad(buf, m, cam, x1, y1, z1, c, x1, y1, z2, c, x1, y2, z2, c, x1, y2, z1, c);
+		quad(buf, m, cam, x2, y1, z1, c, x2, y1, z2, c, x2, y2, z2, c, x2, y2, z1, c);
+	}
+
+	private static void trail(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, int rgb) {
+		for (int i = 0; i + 1 < trail.size(); i++) {
+			Vec3d a = trail.get(i), b = trail.get(i + 1);
+			int ca = ((150 * i / trail.size()) << 24) | rgb;
+			int cb = ((150 * (i + 1) / trail.size()) << 24) | rgb;
+			quad(buf, m, cam, a.x, a.y + 0.1, a.z, ca, b.x, b.y + 0.1, b.z, cb,
+					b.x, b.y + 0.7, b.z, cb, a.x, a.y + 0.7, a.z, ca);
 		}
 	}
 

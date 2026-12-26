@@ -103,6 +103,7 @@ public final class Hud {
 		if (Modules.KEYS.enabled) keystrokes(ctx, mc, tr, accent);
 		if (Modules.ARMOR.enabled) armor(ctx, mc, tr, editing);
 		if (Modules.POTIONS.enabled) lines(ctx, tr, Modules.POTIONS, potions, editing ? "Potion HUD" : null, accent);
+		Pvp.render(ctx, mc, tr, accent, editing);
 		if (Modules.LIST.enabled) lines(ctx, tr, Modules.LIST, list, editing ? "Modulliste" : null, accent);
 	}
 
@@ -135,7 +136,7 @@ public final class Hud {
 
 		list.clear();
 		for (Module m : Modules.ALL) {
-			if (m.enabled && (m.category == Module.Category.VISUAL || m.category == Module.Category.EFFECTS || m.category == Module.Category.PVP)) list.add(label(tr, m.name));
+			if (m.enabled && !m.movable() && (m.category == Module.Category.VISUAL || m.category == Module.Category.EFFECTS || m.category == Module.Category.PVP)) list.add(label(tr, m.name));
 		}
 		list.sort(Comparator.comparingInt((Label l) -> l.width).reversed());
 	}

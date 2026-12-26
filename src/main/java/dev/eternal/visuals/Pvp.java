@@ -37,13 +37,21 @@ public final class Pvp {
 	private static float fall;
 
 	private static final Map<String, Integer> pops = new LinkedHashMap<>();
-	private static Object lastWorld;
+	private static Object lastWorld, session;
 	private static int combo, lastHurt;
 	private static long hitAt, comboAt;
 	private static double hitDistance;
 	private static boolean armorLow;
 
+	private static int kills, deaths;
+	private static boolean wasDead;
+
+	public static void ownPop() {
+		Sounds.play(Modules.OWNPOPSOUND);
+	}
+
 	public static void pop(String name) {
+		Sounds.play(Modules.POPSOUND);
 		pops.merge(name, 1, Integer::sum);
 		if (pops.size() > 5) pops.remove(pops.keySet().iterator().next());
 	}
@@ -57,6 +65,7 @@ public final class Pvp {
 				combo++;
 				hitDistance = Math.sqrt(living.getBoundingBox().squaredMagnitude(player.getEyePos()));
 				if (Modules.HITPARTICLES.enabled) Effects.burst(living);
+				Sounds.play(Modules.HITSOUND);
 			}
 			return ActionResult.PASS;
 		});
@@ -78,6 +87,13 @@ public final class Pvp {
 			combo = 0;
 			attacked = null;
 		}
+		if (mc.world != null && mc.getNetworkHandler() != session) {
+			session = mc.getNetworkHandler();
+			kills = deaths = 0;
+		}
+		boolean dead = mc.player.isDead();
+		if (dead && !wasDead) deaths++;
+		wasDead = dead;
 		// Selbst getroffen oder 3 Sekunden Pause beenden die Combo
 		if (mc.player.hurtTime > lastHurt || System.currentTimeMillis() - comboAt > 3000) combo = 0;
 		lastHurt = mc.player.hurtTime;
@@ -85,6 +101,8 @@ public final class Pvp {
 		if (attacked != null && attacked.isDead()) {
 			if (System.currentTimeMillis() - attackedAt < 6000) {
 				if (Modules.KILLFX.enabled) Effects.kill(attacked);
+				Sounds.play(Modules.KILLSOUND);
+				if (attacked instanceof net.minecraft.entity.player.PlayerEntity) kills++;
 				pops.remove(attacked.getName().getString());
 			}
 			attacked = null;
@@ -118,6 +136,19 @@ public final class Pvp {
 		if (Modules.COUNTER.enabled) counter(ctx, tr);
 		warnings(ctx, mc, tr, accent, editing);
 		extras(ctx, mc, tr, accent, editing);
+		if (Modules.CRIT.enabled && recentTarget() != null && fall > 0 && !mc.player.isOnGround() && !mc.player.isSprinting()
+				&& !mc.player.isTouchingWater() && !mc.player.isClimbing() && mc.player.getAttackCooldownProgress(0f) > 0.9f) {
+			ctx.drawCenteredTextWithShadow(tr, "CRIT", ctx.getScaledWindowWidth() / 2,
+					ctx.getScaledWindowHeight() / 2 - 18, accent);
+		}
+		if (Modules.KD.enabled) {
+			Module m = Modules.KD;
+			m.w = 82;
+			m.h = 13;
+			int x = px(ctx, m), y = py(ctx, m);
+			ctx.fill(x, y, x + m.w, y + m.h, BG);
+			ctx.drawTextWithShadow(tr, "Kills " + kills + "  Tode " + deaths, x + 4, y + 3, WHITE);
+		}
 		if (Modules.TARGET.enabled) target(ctx, mc, tr, accent, editing);
 		if (Modules.MACE.enabled) mace(ctx, mc, tr, accent, editing);
 		if (Modules.COOLDOWN.enabled && mc.options.getPerspective().isFirstPerson() && mc.currentScreen == null) {

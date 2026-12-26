@@ -98,6 +98,25 @@ public final class Modules {
 	public static final Module SKYRING = effect("skyring", "Himmelsring", "Drehender Ring am Himmel in deiner Farbe");
 	public static final Module ORBIT = effect("orbit", "Splitter", "Kreisende Kristallsplitter, sichtbar mit F5");
 
+	public static final Module POPSOUND = sound("popsound", "Pop Sound", "Wenn ein anderer Spieler ein Totem verbraucht");
+	public static final Module OWNPOPSOUND = sound("ownpopsound", "Eigener Pop", "Wenn du selbst ein Totem verbrauchst");
+	public static final Module KILLSOUND = sound("killsound", "Kill Sound", "Wenn dein Gegner stirbt");
+	public static final Module HITSOUND = sound("hitsound", "Hit Sound", "Bei jedem Schlag");
+	public static final Module[] SOUND_MODULES = {POPSOUND, OWNPOPSOUND, KILLSOUND, HITSOUND};
+	public static final Module VOLUME = register(new Module("soundvolume", "Lautstärke", Category.SOUNDS, true,
+			"Lautstärke der eigenen Sounds", "100%", "75%", "50%", "25%"));
+	public static final Module OPENSOUNDS = register(new Module("opensounds", "Sound Ordner", Category.SOUNDS, true,
+			"Öffnet den Ordner für deine WAV- und OGG-Dateien"));
+	public static final Module BLUR = client("blur", "Menü Blur", "Milchglas hinter dem Menü", "An", "Aus");
+
+	public static final Module CRIT = register(new Module("crit", "Crit Anzeige", Category.PVP, true,
+			"Zeigt, wenn dein nächster Schlag ein Crit wäre"));
+	public static final Module KD = widget("kd", "K/D Zähler", "Kills und Tode seit dem Beitreten", 0f, 0.48f);
+
+	private static Module sound(String id, String name, String info) {
+		return register(new Module(id, name, Category.SOUNDS, false, info, "Huhn", "Alarm", "Glocke", "Laser", "Retro", "Bass"));
+	}
+
 	private static Module smp(String id, String name, String info, float x, float y) {
 		Module m = register(new Module(id, name, Category.SMP, true, info)).at(x, y);
 		m.draggable = true;

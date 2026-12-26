@@ -20,6 +20,7 @@ public final class EternalVisuals implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		Sounds.rescan();
 		Config.load();
 		KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("eternalvisuals", "main"));
 		menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.menu",

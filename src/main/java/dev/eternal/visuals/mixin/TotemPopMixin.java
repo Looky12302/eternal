@@ -21,6 +21,8 @@ public class TotemPopMixin {
 		MinecraftClient mc = MinecraftClient.getInstance();
 		if (mc.world == null || packet.getStatus() != EntityStatuses.USE_TOTEM_OF_UNDYING) return;
 		Entity entity = packet.getEntity(mc.world);
-		if (entity instanceof PlayerEntity && entity != mc.player) Pvp.pop(entity.getName().getString());
+		if (!(entity instanceof PlayerEntity)) return;
+		if (entity == mc.player) Pvp.ownPop();
+		else Pvp.pop(entity.getName().getString());
 	}
 }

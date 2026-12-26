@@ -28,6 +28,10 @@ public final class Config {
 				JsonObject o = root.getAsJsonObject(m.id);
 				m.enabled = o.get("on").getAsBoolean();
 				m.option = m.options.length == 0 ? 0 : Math.floorMod(o.get("option").getAsInt(), m.options.length);
+				if (o.has("name")) {
+					int index = java.util.Arrays.asList(m.options).indexOf(o.get("name").getAsString());
+					if (index >= 0) m.option = index;
+				}
 				m.x = o.get("x").getAsFloat();
 				m.y = o.get("y").getAsFloat();
 			}
@@ -46,6 +50,7 @@ public final class Config {
 			JsonObject o = new JsonObject();
 			o.addProperty("on", m.enabled);
 			o.addProperty("option", m.option);
+			o.addProperty("name", m.optionName());
 			o.addProperty("x", m.x);
 			o.addProperty("y", m.y);
 			root.add(m.id, o);

@@ -145,6 +145,13 @@ public final class Effects {
 		}
 	}
 
+	static void kill(LivingEntity entity) {
+		rings.add(new Ring(entity.getX(), entity.getY() + 0.05, entity.getZ(), System.currentTimeMillis()));
+		rings.add(new Ring(entity.getX(), entity.getY() + 1.0, entity.getZ(), System.currentTimeMillis()));
+		burst(entity);
+		burst(entity);
+	}
+
 	/** Ein Blitz weit weg, der von oben herunter zuckt. */
 	private static void skyStrike(MinecraftClient mc) {
 		double angle = RANDOM.nextDouble() * Math.PI * 2;

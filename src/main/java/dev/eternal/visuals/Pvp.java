@@ -1,11 +1,14 @@
 package dev.eternal.visuals;
 
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,16 +25,33 @@ public final class Pvp {
 	private static final ItemStack[] ICONS = new ItemStack[ITEMS.length];
 	private static final int[] counts = new int[ITEMS.length];
 
+	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
 	private static LivingEntity attacked;
 	private static long attackedAt;
 	private static double peakY;
 	private static float fall;
+
+	private static final Map<String, Integer> pops = new LinkedHashMap<>();
+	private static Object lastWorld;
+	private static int combo, lastHurt;
+	private static long hitAt, comboAt;
+	private static double hitDistance;
+	private static boolean armorLow;
+
+	public static void pop(String name) {
+		pops.merge(name, 1, Integer::sum);
+		if (pops.size() > 5) pops.remove(pops.keySet().iterator().next());
+	}
 
 	static void init() {
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world instanceof net.minecraft.client.world.ClientWorld && entity instanceof LivingEntity living) {
 				attacked = living;
 				attackedAt = System.currentTimeMillis();
+				hitAt = comboAt = attackedAt;
+				combo++;
+				hitDistance = Math.sqrt(living.getBoundingBox().squaredMagnitude(player.getEyePos()));
 				if (Modules.HITPARTICLES.enabled) Effects.burst(living);
 			}
 			return ActionResult.PASS;
@@ -47,6 +67,30 @@ public final class Pvp {
 
 	static void tick(MinecraftClient mc) {
 		if (mc.player == null) return;
+
+		if (mc.world != lastWorld) {
+			lastWorld = mc.world;
+			pops.clear();
+			combo = 0;
+			attacked = null;
+		}
+		// Selbst getroffen oder 3 Sekunden Pause beenden die Combo
+		if (mc.player.hurtTime > lastHurt || System.currentTimeMillis() - comboAt > 3000) combo = 0;
+		lastHurt = mc.player.hurtTime;
+
+		if (attacked != null && attacked.isDead()) {
+			if (System.currentTimeMillis() - attackedAt < 6000) {
+				if (Modules.KILLFX.enabled) Effects.kill(attacked);
+				pops.remove(attacked.getName().getString());
+			}
+			attacked = null;
+		}
+
+		armorLow = false;
+		for (EquipmentSlot slot : ARMOR_SLOTS) {
+			ItemStack piece = mc.player.getEquippedStack(slot);
+			if (piece.isDamageable() && piece.getMaxDamage() - piece.getDamage() < piece.getMaxDamage() * 0.15) armorLow = true;
+		}
 
 		if (mc.player.isOnGround() || mc.player.isTouchingWater() || mc.player.isGliding() || mc.player.isClimbing()
 				|| mc.player.getAbilities().flying || mc.player.getVelocity().y > 0) {
@@ -68,6 +112,7 @@ public final class Pvp {
 
 	static void render(DrawContext ctx, MinecraftClient mc, TextRenderer tr, int accent, boolean editing) {
 		if (Modules.COUNTER.enabled) counter(ctx, tr);
+		warnings(ctx, mc, tr, accent, editing);
 		if (Modules.TARGET.enabled) target(ctx, mc, tr, accent, editing);
 		if (Modules.MACE.enabled) mace(ctx, mc, tr, accent, editing);
 		if (Modules.COOLDOWN.enabled && mc.options.getPerspective().isFirstPerson() && mc.currentScreen == null) {
@@ -76,6 +121,52 @@ public final class Pvp {
 				int x = ctx.getScaledWindowWidth() / 2 - 12, y = ctx.getScaledWindowHeight() / 2 + 10;
 				ctx.fill(x, y, x + 24, y + 3, BG);
 				ctx.fill(x, y, x + Math.round(24 * progress), y + 3, accent);
+			}
+		}
+	}
+
+	private static void warnings(DrawContext ctx, MinecraftClient mc, TextRenderer tr, int accent, boolean editing) {
+		int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+		long now = System.currentTimeMillis();
+
+		if (Modules.LOWHP.enabled && mc.player.getHealth() <= 8f && !mc.player.getAbilities().invulnerable) {
+			int c = ((60 + (int) (40 * Math.sin(now / 150.0))) << 24) | 0xFF2020;
+			ctx.fill(0, 0, w, 6, c);
+			ctx.fill(0, h - 6, w, h, c);
+			ctx.fill(0, 6, 6, h - 6, c);
+			ctx.fill(w - 6, 6, w, h - 6, c);
+		}
+		if (Modules.ARMORWARN.enabled && armorLow) {
+			ctx.drawCenteredTextWithShadow(tr, "Rüstung fast kaputt!", w / 2, h / 2 - 30, RED);
+		}
+		if (Modules.HITMARKER.enabled && now - hitAt < 150 && mc.options.getPerspective().isFirstPerson()) {
+			int x = w / 2, y = h / 2;
+			for (int i = 3; i < 7; i++) {
+				ctx.fill(x - i, y - i, x - i + 1, y - i + 1, WHITE);
+				ctx.fill(x + i, y - i, x + i + 1, y - i + 1, WHITE);
+				ctx.fill(x - i, y + i, x - i + 1, y + i + 1, WHITE);
+				ctx.fill(x + i, y + i, x + i + 1, y + i + 1, WHITE);
+			}
+		}
+		if (Modules.COMBO.enabled && (editing || combo > 1)) {
+			Module m = Modules.COMBO;
+			m.w = 96;
+			m.h = 13;
+			int x = px(ctx, m), y = py(ctx, m);
+			ctx.fill(x, y, x + m.w, y + m.h, BG);
+			ctx.drawCenteredTextWithShadow(tr, String.format(Locale.ROOT, "%dx  %.1f m", combo, hitDistance), x + m.w / 2, y + 3, accent);
+		}
+		if (Modules.POPS.enabled && (editing || !pops.isEmpty())) {
+			Module m = Modules.POPS;
+			m.w = 110;
+			m.h = 11 * (pops.size() + 1) + 2;
+			int x = px(ctx, m), y = py(ctx, m);
+			ctx.fill(x, y, x + m.w, y + m.h, BG);
+			ctx.drawTextWithShadow(tr, "Totem Pops", x + 4, y + 2, accent);
+			int row = y + 13;
+			for (Map.Entry<String, Integer> e : pops.entrySet()) {
+				ctx.drawTextWithShadow(tr, e.getKey() + ": " + e.getValue(), x + 4, row, WHITE);
+				row += 11;
 			}
 		}
 	}

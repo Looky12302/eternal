@@ -55,6 +55,23 @@ public final class Modules {
 	public static final Module TARGETRING = effect("targetring", "Target Ring", "Ring um den zuletzt geschlagenen Gegner");
 	public static final Module TRAIL = effect("trail", "Trail", "Spur hinter dir, sichtbar mit F5");
 
+	public static final Module SKYCOLOR = register(new Module("customsky", "Custom Sky", Category.VISUAL, false,
+			"Eigene Himmelsfarbe mit Sternen", "Lila", "Pink", "Nacht", "Blutrot", "Menüfarbe"));
+	public static final Module FOG = register(new Module("customfog", "Nebel", Category.VISUAL, false,
+			"Nebel, der die Sicht begrenzt", "Leicht", "Mittel", "Dicht"));
+	public static final Module KILLFX = effect("killfx", "Kill Effekt", "Ring und Funken, wenn dein Gegner stirbt");
+
+	public static final Module OFFGUARD = register(new Module("offhandguard", "Offhand Guard", Category.PVP, false,
+			"Nur erlaubte Items in die Offhand. Rechtsklick: auswählen"));
+	public static final Module POPS = widget("totempops", "Totem Pops", "Zählt Totem Pops der Gegner", 1f, 0.75f);
+	public static final Module COMBO = widget("combo", "Combo", "Deine Treffer in Folge und der Abstand", 0.5f, 0.8f);
+	public static final Module ARMORWARN = register(new Module("armorwarn", "Armor Warnung", Category.PVP, true,
+			"Warnt, wenn ein Rüstungsteil fast kaputt ist"));
+	public static final Module LOWHP = register(new Module("lowhp", "Low HP Warnung", Category.PVP, true,
+			"Roter Rand bei 4 Herzen oder weniger"));
+	public static final Module HITMARKER = register(new Module("hitmarker", "Hit Marker", Category.PVP, true,
+			"Kurzes X am Fadenkreuz beim Schlag"));
+
 	private static Module widget(String id, String name, String info, float x, float y) {
 		Module m = register(new Module(id, name, Category.PVP, true, info)).at(x, y);
 		m.draggable = true;

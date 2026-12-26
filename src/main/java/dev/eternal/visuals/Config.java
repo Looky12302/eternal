@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
@@ -18,6 +19,10 @@ public final class Config {
 		try {
 			JsonObject root = JsonParser.parseString(Files.readString(FILE)).getAsJsonObject();
 			if (root.has("gamma")) originalGamma = root.get("gamma").getAsDouble();
+			if (root.has("offhand")) {
+				OffhandGuard.ALLOWED.clear();
+				root.getAsJsonArray("offhand").forEach(e -> OffhandGuard.ALLOWED.add(e.getAsString()));
+			}
 			for (Module m : Modules.ALL) {
 				if (!root.has(m.id)) continue;
 				JsonObject o = root.getAsJsonObject(m.id);
@@ -34,6 +39,9 @@ public final class Config {
 	public static void save() {
 		JsonObject root = new JsonObject();
 		root.addProperty("gamma", originalGamma);
+		JsonArray offhand = new JsonArray();
+		OffhandGuard.ALLOWED.forEach(offhand::add);
+		root.add("offhand", offhand);
 		for (Module m : Modules.ALL) {
 			JsonObject o = new JsonObject();
 			o.addProperty("on", m.enabled);

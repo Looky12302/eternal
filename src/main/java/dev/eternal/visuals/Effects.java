@@ -42,6 +42,9 @@ public final class Effects {
 	private static final double[][] sparks = new double[MAX_SPARKS][3];
 	private static final boolean[] placed = new boolean[MAX_SPARKS];
 
+	private static final List<Bolt> skyBolts = new ArrayList<>();
+	private static long nextSkyBolt;
+
 	private static LivingEntity target;
 	private static long targetTime, lastBolt, lastFrame;
 	private static boolean wasOnGround;
@@ -64,10 +67,17 @@ public final class Effects {
 			lastWorld = mc.world;
 			rings.clear();
 			bolts.clear();
+			skyBolts.clear();
 			target = null;
 			java.util.Arrays.fill(placed, false);
 		}
 		if (mc.player == null) return;
+
+		if (Modules.SKY.enabled && System.currentTimeMillis() >= nextSkyBolt) {
+			int pause = Modules.SKY.option == 0 ? 2500 : Modules.SKY.option == 1 ? 900 : 7000;
+			nextSkyBolt = System.currentTimeMillis() + pause / 2 + RANDOM.nextInt(pause);
+			skyStrike(mc);
+		}
 
 		boolean onGround = mc.player.isOnGround();
 		if (Modules.JUMP.enabled && wasOnGround && !onGround && mc.player.getVelocity().y > 0) {
@@ -98,6 +108,24 @@ public final class Effects {
 		bolts.add(new Bolt(points, lastBolt));
 	}
 
+	/** Ein Blitz weit weg, der von oben herunter zuckt. */
+	private static void skyStrike(MinecraftClient mc) {
+		double angle = RANDOM.nextDouble() * Math.PI * 2;
+		double distance = 35 + RANDOM.nextDouble() * 45;
+		double x = mc.player.getX() + Math.cos(angle) * distance;
+		double z = mc.player.getZ() + Math.sin(angle) * distance;
+		double y = mc.player.getY() + 60 + RANDOM.nextDouble() * 20;
+		double[][] points = new double[16][3];
+		for (int i = 0; i < points.length; i++) {
+			points[i][0] = x;
+			points[i][1] = y - i * 3.5;
+			points[i][2] = z;
+			x += (RANDOM.nextDouble() - 0.5) * 5;
+			z += (RANDOM.nextDouble() - 0.5) * 5;
+		}
+		skyBolts.add(new Bolt(points, System.currentTimeMillis()));
+	}
+
 	private static void render(WorldRenderContext context) {
 		MinecraftClient mc = MinecraftClient.getInstance();
 		if (mc.player == null || mc.world == null) return;
@@ -109,8 +137,9 @@ public final class Effects {
 
 		rings.removeIf(r -> now - r.start() > 600);
 		bolts.removeIf(b -> now - b.start() > 350);
+		skyBolts.removeIf(b -> now - b.start() > 350);
 		boolean hat = Modules.HAT.enabled && !mc.options.getPerspective().isFirstPerson() && !mc.player.isInvisible();
-		if (!hat && !Modules.SPARKS.enabled && rings.isEmpty() && bolts.isEmpty()) return;
+		if (!hat && !Modules.SPARKS.enabled && rings.isEmpty() && bolts.isEmpty() && skyBolts.isEmpty()) return;
 
 		Vec3d cam = context.worldState().cameraRenderState.pos;
 		MatrixStack.Entry m = context.matrices().peek();
@@ -119,7 +148,8 @@ public final class Effects {
 
 		if (hat) hat(mc, buf, m, cam, rgb);
 		for (Ring r : rings) ring(buf, m, cam, r, now, rgb);
-		for (Bolt b : bolts) bolt(buf, m, cam, b, now, rgb);
+		for (Bolt b : bolts) bolt(buf, m, cam, b, 0.04, now, rgb);
+		for (Bolt b : skyBolts) bolt(buf, m, cam, b, 0.22, now, rgb);
 		if (Modules.SPARKS.enabled) sparks(buf, m, cam, seconds, now, rgb);
 	}
 
@@ -168,10 +198,10 @@ public final class Effects {
 		}
 	}
 
-	private static void bolt(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, Bolt b, long now, int rgb) {
+	private static void bolt(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, Bolt b, double width, long now, int rgb) {
 		int alpha = (int) (255 * Math.max(0f, 1 - (now - b.start()) / 350f));
-		beam(buf, m, cam, b.points(), 0.14, ((alpha / 3) << 24) | rgb);
-		beam(buf, m, cam, b.points(), 0.04, (alpha << 24) | 0xFFFFFF);
+		beam(buf, m, cam, b.points(), width * 3.5, ((alpha / 3) << 24) | rgb);
+		beam(buf, m, cam, b.points(), width, (alpha << 24) | 0xFFFFFF);
 	}
 
 	private static void beam(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double[][] p, double w, int color) {

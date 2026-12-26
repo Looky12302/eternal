@@ -27,12 +27,22 @@ public final class Modules {
 	public static final Module CROSSHAIR = add("crosshair", "Crosshair", false, "Eigenes Fadenkreuz", "Plus", "Punkt", "Kreuz+Punkt");
 	public static final Module TIME = add("time", "Time Changer", false, "Tageszeit nur für dich", "Mittag", "Abend", "Nacht", "Morgen");
 
+	public static final Module LOWSHIELD = add("lowshield", "Low Shield", true, "Schild tiefer im Bild", "Mittel", "Tief");
+	public static final Module SMALLITEMS = add("smallitems", "Small Items", true, "Kleinere Items in der Hand", "Klein", "Winzig");
+	public static final Module SKY = effect("skylightning", "Himmelsblitze", "Blitze am Himmel in deiner Menüfarbe", "Normal", "Oft", "Selten");
+
 	public static final Module HAT = effect("chinahat", "China Hat", "Sichtbar in der Aussenansicht (F5)", "Klein", "Gross");
 	public static final Module JUMP = effect("jumpwave", "Jump Shockwave", "Ring beim Abspringen");
 	public static final Module LIGHTNING = effect("lightning", "Blitze", "Blitz am Gegner, nur für dich sichtbar", "Kill", "Treffer");
 	public static final Module SPARKS = effect("sparks", "Funken", "Funken in der Luft", "Wenig", "Mittel", "Viel");
 
 	public static final Module THEME = client("theme", "Farbe", "Rechtsklick wechselt die Farbe", "Violett", "Cyan", "Rot", "Grün", "Rainbow");
+
+	public static final Module CRYSTAL = register(new Module("crystal", "Crystal Optimizer", Category.PVP, false,
+			"Geschlagene Crystals verschwinden sofort. Serverregeln prüfen!"));
+
+	public static final Module ANCHOR = register(new Module("anchor", "Anchor Optimizer", Category.PVP, false,
+			"Gezündete Anchor verschwinden sofort. Serverregeln prüfen!"));
 
 	private static Module hud(String id, String name, boolean on, String info) {
 		return register(new Module(id, name, Category.HUD, on, info));

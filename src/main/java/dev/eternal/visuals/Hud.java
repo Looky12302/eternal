@@ -135,7 +135,7 @@ public final class Hud {
 
 		list.clear();
 		for (Module m : Modules.ALL) {
-			if (m.enabled && (m.category == Module.Category.VISUAL || m.category == Module.Category.EFFECTS)) list.add(label(tr, m.name));
+			if (m.enabled && (m.category == Module.Category.VISUAL || m.category == Module.Category.EFFECTS || m.category == Module.Category.PVP)) list.add(label(tr, m.name));
 		}
 		list.sort(Comparator.comparingInt((Label l) -> l.width).reversed());
 	}

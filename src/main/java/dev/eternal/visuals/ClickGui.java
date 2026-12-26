@@ -9,8 +9,8 @@ import net.minecraft.text.Text;
 public final class ClickGui extends Screen {
 	private static final int W = 112, HEADER = 20, ROW = 16;
 	private static final Module.Category[] CATS = Module.Category.values();
-	private static final int[] panelX = {10, 126, 242, 358};
-	private static final int[] panelY = {40, 40, 40, 40};
+	private static final int[] panelX = {10, 126, 242, 358, 358};
+	private static final int[] panelY = {40, 40, 40, 40, 90};
 
 	private final long opened = System.nanoTime();
 	private int mouseX, mouseY, dragPanel = -1, offX, offY;

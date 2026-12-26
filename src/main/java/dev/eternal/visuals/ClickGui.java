@@ -1,20 +1,30 @@
 package dev.eternal.visuals;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.input.KeyInput;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 
 /** Client-Menü: ein Fenster mit Kategorien links und zwei Spalten Modulen rechts. */
 public final class ClickGui extends Screen {
-	private static final int W = 362, H = 172, HEADER = 22, SIDE = 84, TAB = 20, MODULE_W = 134, ROW = 18;
+	private static final int W = 362, H = 196, HEADER = 24, SIDE = 84, TAB = 20, MODULE_W = 134, ROW = 18;
 	private static final Module.Category[] CATS = Module.Category.values();
 	private static int winX = -1, winY, tab = 1;
 
 	private int mouseX, mouseY, offX, offY;
 	private boolean dragWindow;
 	private Module dragHud;
+	private final long opened = System.nanoTime();
+	/** Stellung der Schalter von 0 bis 1, für die Animation. */
+	private final Map<Module, Float> switches = new HashMap<>();
+	private long lastFrame = System.nanoTime();
+	private static ItemStack[] icons;
 
 	public ClickGui() {
 		super(Text.literal("Eternal Visuals"));
@@ -51,16 +61,34 @@ public final class ClickGui extends Screen {
 			if (m.movable() && m.enabled && m.w > 0) outline(ctx, hudX(m), hudY(m), m.w, m.h, m == dragHud ? accent : 0x80FFFFFF);
 		}
 
-		ctx.fill(winX, winY, winX + W, winY + H, 0xF0101018);
-		ctx.fill(winX, winY + HEADER - 2, winX + W, winY + HEADER, accent);
-		ctx.drawTextWithShadow(textRenderer, "∞ Eternal Client", winX + 8, winY + 6, accent);
+		long nanos = System.nanoTime();
+		float step = Math.min(1f, (nanos - lastFrame) / 120_000_000f);
+		lastFrame = nanos;
+		if (icons == null) {
+			icons = new ItemStack[] {new ItemStack(Items.CLOCK), new ItemStack(Items.SPYGLASS), new ItemStack(Items.BLAZE_POWDER),
+					new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.GRASS_BLOCK), new ItemStack(Items.NETHER_STAR)};
+		}
+		// Beim Öffnen kurz von unten hereingleiten
+		float t = Math.min(1f, (nanos - opened) / 200_000_000f);
+		ctx.getMatrices().pushMatrix();
+		ctx.getMatrices().translate(0f, (1 - t) * (1 - t) * 24f);
+
+		int rgb = accent & 0x00FFFFFF;
+		for (int g = 3; g >= 1; g--) round(ctx, winX - g * 2, winY - g * 2, W + g * 4, H + g * 4, 0x18000000 | rgb);
+		round(ctx, winX, winY, W, H, 0xF40E0E16);
+		ctx.fillGradient(winX + 2, winY + 2, winX + W - 2, winY + HEADER, 0x70000000 | rgb, 0x10000000 | rgb);
+		ctx.fill(winX + 2, winY + HEADER, winX + W - 2, winY + HEADER + 1, accent);
+		ctx.drawTextWithShadow(textRenderer, "∞", winX + 9, winY + 8, accent);
+		ctx.drawTextWithShadow(textRenderer, "ETERNAL CLIENT", winX + 20, winY + 8, 0xFFFFFFFF);
+		ctx.drawTextWithShadow(textRenderer, CATS[tab].name(), winX + W - textRenderer.getWidth(CATS[tab].name()) - 9, winY + 8, 0xFFB0B0C0);
 
 		for (int c = 0; c < CATS.length; c++) {
-			int y = winY + HEADER + 4 + c * TAB;
+			int y = winY + HEADER + 5 + c * TAB;
 			boolean hover = inside(winX + 4, y, SIDE - 8, TAB - 2);
-			ctx.fill(winX + 4, y, winX + SIDE - 4, y + TAB - 2, c == tab ? 0xFF2A2A3A : hover ? 0xFF20202C : 0xFF181822);
-			if (c == tab) ctx.fill(winX + 4, y, winX + 6, y + TAB - 2, accent);
-			ctx.drawTextWithShadow(textRenderer, CATS[c].name(), winX + 11, y + 5, c == tab ? 0xFFFFFFFF : 0xFF9A9AAA);
+			if (c == tab) round(ctx, winX + 4, y, SIDE - 8, TAB - 2, 0x60000000 | rgb);
+			else if (hover) round(ctx, winX + 4, y, SIDE - 8, TAB - 2, 0x30FFFFFF);
+			ctx.drawItem(icons[c], winX + 7, y + 1);
+			ctx.drawTextWithShadow(textRenderer, CATS[c].name(), winX + 27, y + 5, c == tab ? 0xFFFFFFFF : 0xFF9A9AAA);
 		}
 
 		Module hovered = null;
@@ -71,15 +99,39 @@ public final class ClickGui extends Screen {
 			i++;
 			boolean hover = inside(x, y, MODULE_W, ROW - 2);
 			if (hover) hovered = m;
-			ctx.fill(x, y, x + MODULE_W, y + ROW - 2, hover ? 0xFF2A2A3A : 0xFF181822);
-			if (m.enabled) ctx.fill(x, y, x + 2, y + ROW - 2, accent);
-			ctx.drawTextWithShadow(textRenderer, m.name, x + 7, y + 4, m.enabled ? accent : 0xFF9A9AAA);
-			String o = m == Modules.OFFGUARD ? "..." : m.optionName();
-			ctx.drawTextWithShadow(textRenderer, o, x + MODULE_W - textRenderer.getWidth(o) - 4, y + 4, 0xFFDDDDE8);
-		}
+			round(ctx, x, y, MODULE_W, ROW - 2, hover ? 0xFF2C2C3E : 0xFF191924);
+			if (m.enabled) ctx.fillGradient(x + 1, y + 2, x + 3, y + ROW - 4, accent, 0x80000000 | rgb);
+			ctx.drawTextWithShadow(textRenderer, m.name, x + 7, y + 4, m.enabled ? 0xFFFFFFFF : 0xFF8A8A9A);
 
-		String hint = hovered != null ? hovered.info : "Linksklick: an/aus   Rechtsklick: Option   Ziehen: verschieben";
+			boolean toggle = m.category != Module.Category.CLIENT;
+			String o = m == Modules.OFFGUARD ? "..." : m.optionName();
+			int right = x + MODULE_W - (toggle ? 24 : 5);
+			// Passt die Option nicht neben den Namen, steht sie nur in der Hilfezeile
+			if (textRenderer.getWidth(m.name) + textRenderer.getWidth(o) + 14 < right - x) {
+				ctx.drawTextWithShadow(textRenderer, o, right - textRenderer.getWidth(o), y + 4, accent);
+			}
+			if (toggle) {
+				float now = switches.getOrDefault(m, m.enabled ? 1f : 0f);
+				now = m.enabled ? Math.min(1f, now + step) : Math.max(0f, now - step);
+				switches.put(m, now);
+				round(ctx, x + MODULE_W - 20, y + 4, 16, 8, m.enabled ? 0xFF000000 | rgb : 0xFF3A3A4A);
+				round(ctx, x + MODULE_W - 19 + Math.round(now * 8), y + 5, 6, 6, 0xFFFFFFFF);
+			}
+		}
+		ctx.getMatrices().popMatrix();
+
+		String hint = hovered == null ? "Linksklick: an/aus   Rechtsklick: Option   Ziehen: verschieben"
+				: hovered.options.length == 0 ? hovered.info : hovered.info + "  [" + hovered.optionName() + "]";
 		ctx.drawCenteredTextWithShadow(textRenderer, hint, width / 2, height - 14, 0xFFFFFFFF);
+	}
+
+	/** Rechteck mit abgerundeten Ecken. */
+	private static void round(DrawContext ctx, int x, int y, int w, int h, int color) {
+		ctx.fill(x + 2, y, x + w - 2, y + 1, color);
+		ctx.fill(x + 1, y + 1, x + w - 1, y + 2, color);
+		ctx.fill(x, y + 2, x + w, y + h - 2, color);
+		ctx.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
+		ctx.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
 	}
 
 	private int moduleX(int i) {
@@ -87,7 +139,7 @@ public final class ClickGui extends Screen {
 	}
 
 	private int moduleY(int i) {
-		return winY + HEADER + 4 + (i / 2) * ROW;
+		return winY + HEADER + 5 + (i / 2) * ROW;
 	}
 
 	private void outline(DrawContext ctx, int x, int y, int w, int h, int color) {
@@ -120,7 +172,7 @@ public final class ClickGui extends Screen {
 				return true;
 			}
 			for (int c = 0; c < CATS.length; c++) {
-				if (inside(winX + 4, winY + HEADER + 4 + c * TAB, SIDE - 8, TAB - 2)) tab = c;
+				if (inside(winX + 4, winY + HEADER + 5 + c * TAB, SIDE - 8, TAB - 2)) tab = c;
 			}
 			int i = 0;
 			for (Module m : Modules.ALL) {

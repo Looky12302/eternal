@@ -27,6 +27,10 @@ public final class Pvp {
 
 	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
+	private static final EquipmentSlot[] GEAR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+			EquipmentSlot.FEET, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
+	private static final Item[] COOLDOWN_ITEMS = {Items.ENDER_PEARL, Items.WIND_CHARGE, Items.SHIELD};
+
 	private static LivingEntity attacked;
 	private static long attackedAt;
 	private static double peakY;
@@ -113,6 +117,7 @@ public final class Pvp {
 	static void render(DrawContext ctx, MinecraftClient mc, TextRenderer tr, int accent, boolean editing) {
 		if (Modules.COUNTER.enabled) counter(ctx, tr);
 		warnings(ctx, mc, tr, accent, editing);
+		extras(ctx, mc, tr, accent, editing);
 		if (Modules.TARGET.enabled) target(ctx, mc, tr, accent, editing);
 		if (Modules.MACE.enabled) mace(ctx, mc, tr, accent, editing);
 		if (Modules.COOLDOWN.enabled && mc.options.getPerspective().isFirstPerson() && mc.currentScreen == null) {
@@ -121,6 +126,67 @@ public final class Pvp {
 				int x = ctx.getScaledWindowWidth() / 2 - 12, y = ctx.getScaledWindowHeight() / 2 + 10;
 				ctx.fill(x, y, x + 24, y + 3, BG);
 				ctx.fill(x, y, x + Math.round(24 * progress), y + 3, accent);
+			}
+		}
+	}
+
+	private static void extras(DrawContext ctx, MinecraftClient mc, TextRenderer tr, int accent, boolean editing) {
+		LivingEntity enemy = recentTarget();
+		if (enemy == null && mc.crosshairTarget instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity living) {
+			enemy = living;
+		}
+
+		if (Modules.SHIELDINFO.enabled && enemy != null && enemy.isBlocking()) {
+			ctx.drawCenteredTextWithShadow(tr, "Gegner blockt!", ctx.getScaledWindowWidth() / 2,
+					ctx.getScaledWindowHeight() / 2 + 18, 0xFFFFCC33);
+		}
+
+		if (Modules.ENEMYGEAR.enabled) {
+			Module m = Modules.ENEMYGEAR;
+			m.w = 112;
+			m.h = 18;
+			int x = px(ctx, m), y = py(ctx, m);
+			if (enemy != null) {
+				ctx.fill(x, y, x + m.w, y + m.h, BG);
+				int i = 0;
+				for (EquipmentSlot slot : GEAR_SLOTS) {
+					ItemStack stack = enemy.getEquippedStack(slot);
+					if (!stack.isEmpty()) ctx.drawItem(stack, x + 2 + i * 18, y + 1);
+					i++;
+				}
+			} else if (editing) {
+				ctx.drawTextWithShadow(tr, "Gegner Items", x + 4, y + 5, accent);
+			}
+		}
+
+		if (Modules.ITEMCD.enabled) {
+			Module m = Modules.ITEMCD;
+			m.w = 60;
+			m.h = 21;
+			int x = px(ctx, m), y = py(ctx, m), i = 0;
+			for (Item item : COOLDOWN_ITEMS) {
+				ItemStack stack = item.getDefaultStack();
+				float left = mc.player.getItemCooldownManager().getCooldownProgress(stack, 0f);
+				if (left > 0f || editing) {
+					ctx.drawItem(stack, x + i * 20 + 2, y);
+					ctx.fill(x + i * 20 + 2, y + 18, x + i * 20 + 18, y + 20, BG);
+					ctx.fill(x + i * 20 + 2, y + 18, x + i * 20 + 2 + Math.round(16 * left), y + 20, accent);
+					i++;
+				}
+			}
+		}
+
+		if (Modules.ELYTRA.enabled) {
+			ItemStack chest = mc.player.getEquippedStack(EquipmentSlot.CHEST);
+			boolean elytra = chest.isOf(Items.ELYTRA);
+			if (elytra || editing) {
+				Module m = Modules.ELYTRA;
+				int percent = elytra ? 100 * (chest.getMaxDamage() - chest.getDamage()) / chest.getMaxDamage() : 100;
+				m.w = 70;
+				m.h = 13;
+				int x = px(ctx, m), y = py(ctx, m);
+				ctx.fill(x, y, x + m.w, y + m.h, BG);
+				ctx.drawTextWithShadow(tr, "Elytra " + percent + "%", x + 5, y + 3, percent < 15 ? RED : WHITE);
 			}
 		}
 	}
@@ -135,6 +201,10 @@ public final class Pvp {
 			ctx.fill(0, h - 6, w, h, c);
 			ctx.fill(0, 6, 6, h - 6, c);
 			ctx.fill(w - 6, 6, w, h - 6, c);
+		}
+		if (Modules.TOTEMWARN.enabled && !mc.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)
+				&& mc.player.getInventory().contains(new ItemStack(Items.TOTEM_OF_UNDYING))) {
+			ctx.drawCenteredTextWithShadow(tr, "Kein Totem in der Offhand!", w / 2, h / 2 - 54, RED);
 		}
 		if (Modules.ARMORWARN.enabled && armorLow) {
 			ctx.drawCenteredTextWithShadow(tr, "Rüstung fast kaputt!", w / 2, h / 2 - 30, RED);

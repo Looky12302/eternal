@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 import dev.eternal.visuals.mixin.SimpleOptionAccessor;
 
 public final class EternalVisuals implements ClientModInitializer {
-	public static KeyBinding menuKey, zoomKey;
+	public static KeyBinding menuKey, zoomKey, waypointKey;
 	public static float zoomFactor = 3f;
 	private static boolean zooming, smoothBefore, gammaApplied, first = true;
 
@@ -26,6 +26,9 @@ public final class EternalVisuals implements ClientModInitializer {
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 		zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.zoom",
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
+
+		waypointKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.waypoint",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
 
 		HudElementRegistry.addLast(Identifier.of("eternalvisuals", "hud"), Hud::render);
 		Effects.init();
@@ -53,6 +56,7 @@ public final class EternalVisuals implements ClientModInitializer {
 		Hud.tick(mc);
 		Effects.tick(mc);
 		Pvp.tick(mc);
+		Smp.tick(mc);
 	}
 
 	public static long chosenTime() {

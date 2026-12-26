@@ -1,7 +1,7 @@
 package dev.eternal.visuals;
 
 public final class Module {
-	public enum Category { HUD, VISUAL, EFFECTS, PVP, CLIENT }
+	public enum Category { HUD, VISUAL, EFFECTS, PVP, SMP, CLIENT }
 
 	public final String id, name, info;
 	public final Category category;

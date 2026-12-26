@@ -59,7 +59,7 @@ public final class Modules {
 			"Eigene Himmelsfarbe mit Sternen", "Lila", "Pink", "Nacht", "Blutrot", "Menüfarbe"));
 	public static final Module FOG = register(new Module("customfog", "Nebel", Category.VISUAL, false,
 			"Nebel, der die Sicht begrenzt", "Leicht", "Mittel", "Dicht"));
-	public static final Module KILLFX = effect("killfx", "Kill Effekt", "Ring und Funken, wenn dein Gegner stirbt");
+	public static final Module KILLFX = effect("killfx", "Kill Effekt", "Wenn dein Gegner stirbt", "Mega-Blitz", "Lichtturm", "Spirale", "Ringe", "Zufall");
 
 	public static final Module OFFGUARD = register(new Module("offhandguard", "Offhand Guard", Category.PVP, false,
 			"Nur erlaubte Items in die Offhand. Rechtsklick: auswählen"));
@@ -71,6 +71,32 @@ public final class Modules {
 			"Roter Rand bei 4 Herzen oder weniger"));
 	public static final Module HITMARKER = register(new Module("hitmarker", "Hit Marker", Category.PVP, true,
 			"Kurzes X am Fadenkreuz beim Schlag"));
+
+	public static final Module HALO = effect("halo", "Heiligenschein", "Sichtbar mit F5");
+	public static final Module WINGS = effect("wings", "Flügel", "Schlagende Flügel, sichtbar mit F5");
+	public static final Module AURA = effect("aura", "Aura", "Leuchtender Kreis unter dir");
+	public static final Module AURORA = effect("aurora", "Polarlicht", "Lichtbänder am Himmel in deiner Farbe");
+	public static final Module STARS = effect("shootingstars", "Sternschnuppen", "Sternschnuppen am Himmel");
+	public static final Module TOTEMWARN = register(new Module("totemwarn", "Totem Warnung", Category.PVP, true,
+			"Warnt, wenn du ein Totem hast, aber keins in der Offhand"));
+
+	public static final Module DEATH = smp("deathpoint", "Todespunkt", "Zeigt, wo du gestorben bist", 0.5f, 0.02f);
+	public static final Module WAYPOINT = smp("waypoint", "Wegpunkt", "Taste B setzt oder löscht deinen Wegpunkt", 0.5f, 0.08f);
+	public static final Module NETHER = smp("netherrechner", "Nether Rechner", "Passende Koordinaten in der anderen Welt", 0f, 0.36f);
+	public static final Module TOOLWARN = register(new Module("toolwarn", "Werkzeug Warnung", Category.SMP, true,
+			"Warnt, wenn dein Werkzeug fast kaputt ist"));
+
+	public static final Module SHIELDINFO = register(new Module("shieldinfo", "Schild Anzeige", Category.PVP, true,
+			"Zeigt, wenn dein Gegner gerade blockt"));
+	public static final Module ENEMYGEAR = widget("enemygear", "Gegner Items", "Was dein Gegner trägt und in den Händen hält", 0.5f, 0.55f);
+	public static final Module ITEMCD = widget("itemcooldowns", "Item Cooldowns", "Restzeit für Perle, Wind Charge und Schild", 0.66f, 0.8f);
+	public static final Module ELYTRA = widget("elytra", "Elytra Anzeige", "Haltbarkeit deiner Elytra", 0f, 0.42f);
+
+	private static Module smp(String id, String name, String info, float x, float y) {
+		Module m = register(new Module(id, name, Category.SMP, true, info)).at(x, y);
+		m.draggable = true;
+		return m;
+	}
 
 	private static Module widget(String id, String name, String info, float x, float y) {
 		Module m = register(new Module(id, name, Category.PVP, true, info)).at(x, y);

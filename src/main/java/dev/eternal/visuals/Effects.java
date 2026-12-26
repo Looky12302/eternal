@@ -82,8 +82,9 @@ public final class Effects {
 			bolts.clear();
 			skyBolts.clear();
 			particles.clear();
-			trail.clear();
-			target = null;
+			skyBolts.clear();
+			Fx.clear();
+
 			java.util.Arrays.fill(placed, false);
 		}
 		if (mc.player == null) return;
@@ -146,10 +147,7 @@ public final class Effects {
 	}
 
 	static void kill(LivingEntity entity) {
-		rings.add(new Ring(entity.getX(), entity.getY() + 0.05, entity.getZ(), System.currentTimeMillis()));
-		rings.add(new Ring(entity.getX(), entity.getY() + 1.0, entity.getZ(), System.currentTimeMillis()));
-		burst(entity);
-		burst(entity);
+		Fx.kill(entity);
 	}
 
 	/** Ein Blitz weit weg, der von oben herunter zuckt. */
@@ -188,8 +186,6 @@ public final class Effects {
 		BlockHitResult block = Modules.BLOCKHL.enabled && mc.crosshairTarget instanceof BlockHitResult hit
 				&& hit.getType() == HitResult.Type.BLOCK ? hit : null;
 		boolean showTrail = trail.size() > 1 && !mc.options.getPerspective().isFirstPerson();
-		if (!hat && !Modules.SPARKS.enabled && rings.isEmpty() && bolts.isEmpty() && skyBolts.isEmpty()
-				&& particles.isEmpty() && ringTarget == null && block == null && !showTrail) return;
 
 		Vec3d cam = context.worldState().cameraRenderState.pos;
 		MatrixStack.Entry m = context.matrices().peek();
@@ -205,6 +201,8 @@ public final class Effects {
 		if (ringTarget != null) targetRing(mc, buf, m, cam, ringTarget, now, rgb);
 		if (block != null) highlight(mc, buf, m, cam, block, rgb);
 		if (showTrail) trail(buf, m, cam, rgb);
+		Fx.render(mc, buf, m, cam, now, rgb);
+		Smp.renderWorld(mc, buf, m, cam, rgb);
 	}
 
 	private static void vertex(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double x, double y, double z, int argb) {
@@ -212,7 +210,7 @@ public final class Effects {
 	}
 
 	/** Zeichnet beide Seiten, damit die Fläche aus jedem Winkel sichtbar ist. */
-	private static void quad(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam,
+	static void quad(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam,
 			double ax, double ay, double az, int ac, double bx, double by, double bz, int bc,
 			double cx, double cy, double cz, int cc, double dx, double dy, double dz, int dc) {
 		vertex(buf, m, cam, ax, ay, az, ac);

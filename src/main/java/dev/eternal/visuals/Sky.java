@@ -8,7 +8,7 @@ public final class Sky {
 	private static final int[] COLORS = {0x5B2A8C, 0xC0508F, 0x0B0B2A, 0x7A1420};
 
 	// Grundfarben für Galaxie, Nebula, Sonnenuntergang, Aurora Nacht
-	private static final int[] SPACE = {0x07051A, 0x140A2C, 0x7A4A8C, 0x051826};
+	private static final int[] SPACE = {0x07051A, 0x140A2C, 0x7A4A8C, 0x051826, 0x020208};
 
 	public static int color() {
 		int option = Modules.SKYCOLOR.option;

@@ -57,7 +57,7 @@ public final class Modules {
 
 	public static final Module SKYCOLOR = register(new Module("customsky", "Custom Sky", Category.VISUAL, false,
 			"Eigene Himmelsfarbe mit Sternen", "Lila", "Pink", "Nacht", "Blutrot", "Menüfarbe",
-			"Galaxie", "Nebula", "Sonnenuntergang", "Aurora Nacht"));
+			"Galaxie", "Nebula", "Sonnenuntergang", "Aurora Nacht", "Deep Space"));
 	public static final Module FOG = register(new Module("customfog", "Nebel", Category.VISUAL, false,
 			"Nebel, der die Sicht begrenzt", "Leicht", "Mittel", "Dicht"));
 	public static final Module KILLFX = effect("killfx", "Kill Effekt", "Wenn dein Gegner stirbt", "Mega-Blitz", "Lichtturm", "Spirale", "Ringe", "Zufall");
@@ -114,11 +114,11 @@ public final class Modules {
 			"Zeigt, wenn dein nächster Schlag ein Crit wäre"));
 	public static final Module KD = widget("kd", "K/D Zähler", "Kills und Tode seit dem Beitreten", 0f, 0.48f);
 
-	public static final Module HUDSTYLE = client("hudstyle", "HUD Stil", "Hintergrund der HUD-Elemente", "Glas", "Dunkel", "Kräftig", "Ohne");
+	public static final Module HUDSTYLE = client("hudstyle", "HUD Stil", "Hintergrund der HUD-Elemente", "Glas", "Dunkel", "Kräftig", "Ohne", "Neon", "Galaxie", "Verlauf", "Rahmen");
 	public static final Module HUDCORNERS = client("hudcorners", "HUD Ecken", "Form der HUD-Elemente", "Rund", "Eckig");
-	public static final Module HUDEDGE = client("hudedge", "HUD Rand", "Farbiger Strich links", "Farbe", "Weiß", "Ohne");
+	public static final Module HUDEDGE = client("hudedge", "HUD Rand", "Farbiger Strich links", "Farbe", "Weiß", "Ohne", "Oben", "Unten");
 	public static final Module TITLE = client("titlescreen", "Startbildschirm", "Eigenes Hauptmenü", "An", "Aus");
-	public static final Module HUDTEXT = client("hudtext", "HUD Schrift", "Schriftfarbe im HUD", "Weiß", "Farbe");
+	public static final Module HUDTEXT = client("hudtext", "HUD Schrift", "Schriftfarbe im HUD", "Weiß", "Farbe", "Regenbogen");
 	public static final Module RAINBOW = client("rainbowspeed", "Rainbow Tempo", "Wie schnell Rainbow wechselt", "Normal", "Schnell", "Langsam");
 	public static final Module ANIMATIONS = client("animations", "Animationen", "Bewegungen im Menü", "An", "Aus");
 	public static final Module DIM = client("menudim", "Abdunkeln", "Wie dunkel das Spiel hinter dem Menü wird", "Leicht", "Stark", "Aus");
@@ -131,16 +131,33 @@ public final class Modules {
 	public static final Module FOOTSTEPS = effect("footsteps", "Fußspuren", "Leuchtende Spuren hinter dir");
 	public static final Module LANDRING = effect("landring", "Landering", "Ring, wenn du nach einem Sprung landest");
 
+	public static final Module BLADES = add("blades", "Messer Skins", false, "Messer statt Schwert, lädt nach dem Schließen kurz neu",
+			"Butterfly Galaxie", "Butterfly Fade", "Butterfly Chrom", "Karambit Galaxie", "Karambit Tiger", "Bajonett Gold");
+	public static final Module SHIELDOPT = register(new Module("shieldoptimizer", "Shield Optimizer", Category.PVP, true,
+			"Zeigt, ab wann dein Schild wirklich blockt und wann er aus ist"));
+	public static final Module SPRINT = register(new Module("sprintmarker", "Sprint Marker", Category.PVP, false,
+			"Zeichen am Fadenkreuz, solange du sprintest"));
+	public static final Module SKYDETAIL = client("skydetail", "Himmel Details", "Weniger Details bringen mehr FPS", "Mittel", "Hoch", "Niedrig");
+	public static final Module MENUSTARS = client("menustars", "Menü Sterne", "Sternenhimmel hinter dem Menü", "An", "Aus");
+	public static final Module ZOOMSMOOTH = client("zoomsmooth", "Zoom Weich", "Weiche Kamera beim Zoomen", "An", "Aus");
+
 	public static int hudBackground() {
 		return switch (HUDSTYLE.option) {
 			case 1 -> 0x90101018;
 			case 2 -> 0xD0080810;
 			case 3 -> 0;
+			case 4 -> 0xB0050510;
+			case 5 -> 0xD0140A30;
+			case 6 -> 0xA0101018;
+			case 7 -> 0x40000000;
 			default -> 0x60202436;
 		};
 	}
 
 	public static int hudText() {
+		if (HUDTEXT.option == 2) {
+			return 0xFF000000 | java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 5000) / 5000f, 0.45f, 1f);
+		}
 		return HUDTEXT.option == 0 ? 0xFFFFFFFF : uiAccent();
 	}
 
@@ -151,6 +168,8 @@ public final class Modules {
 			m.enabled = false;
 		}
 		BLUR.option = 1;
+		SKYDETAIL.option = 2;
+		MENUSTARS.option = 1;
 	}
 
 	public static final Module SKELETON = effect("skeleton", "Leuchtskelett", "Strichmännchen über dem Skin, nur bei Sichtkontakt", "Alle Spieler", "Nur ich");

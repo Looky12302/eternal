@@ -31,7 +31,8 @@ public final class ClickGui extends Screen {
 			Map.entry("anchor", Items.RESPAWN_ANCHOR), Map.entry("mace", Items.MACE), Map.entry("skeleton", Items.BONE),
 			Map.entry("sunshadow", Items.SUNFLOWER), Map.entry("noshade", Items.WHITE_CONCRETE), Map.entry("chinahat", Items.LEATHER_HELMET),
 			Map.entry("wings", Items.ELYTRA), Map.entry("lightning", Items.LIGHTNING_ROD), Map.entry("zoom", Items.SPYGLASS),
-			Map.entry("swingspeed", Items.DIAMOND_SWORD), Map.entry("compassbar", Items.COMPASS), Map.entry("day", Items.CLOCK));
+			Map.entry("swingspeed", Items.DIAMOND_SWORD),
+			Map.entry("blades", Items.NETHERITE_SWORD), Map.entry("shieldoptimizer", Items.SHIELD), Map.entry("sprintmarker", Items.FEATHER), Map.entry("compassbar", Items.COMPASS), Map.entry("day", Items.CLOCK));
 	private static int winX = -1, winY, tab = 1, scroll;
 
 	private int mouseX, mouseY, offX, offY;
@@ -102,12 +103,25 @@ public final class ClickGui extends Screen {
 		return i / 3 >= scroll && i / 3 < scroll + ROWS;
 	}
 
+	/** Funkelnde Sterne, die langsam nach unten treiben. */
+	private void stars(DrawContext ctx) {
+		long time = System.currentTimeMillis();
+		for (int i = 0; i < 90; i++) {
+			int x = Math.floorMod(i * 7919, Math.max(1, width));
+			int y = Math.floorMod(i * 104729 + (int) (time / (90 + i % 5 * 40)), Math.max(1, height));
+			int alpha = 70 + (int) (60 * Math.sin(time / 500.0 + i));
+			int size = i % 13 == 0 ? 2 : 1;
+			ctx.fill(x, y, x + size, y + size, alpha << 24 | 0xDCD0FF);
+		}
+	}
+
 	@Override
 	public void render(DrawContext ctx, int mx, int my, float delta) {
 		mouseX = mx;
 		mouseY = my;
 		int dim = Modules.DIM.option == 0 ? 0x48000008 : Modules.DIM.option == 1 ? 0x98000008 : 0;
 		ctx.fill(0, 0, width, height, dim);
+		if (Modules.MENUSTARS.option == 0) stars(ctx);
 		int accent = Modules.uiAccent();
 		int rgb = accent & 0x00FFFFFF;
 

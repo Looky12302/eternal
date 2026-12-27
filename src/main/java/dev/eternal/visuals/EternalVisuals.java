@@ -22,6 +22,7 @@ public final class EternalVisuals implements ClientModInitializer {
 	public void onInitializeClient() {
 		Sounds.rescan();
 		Config.load();
+		Blades.register();
 		KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("eternalvisuals", "main"));
 		menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.menu",
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
@@ -60,6 +61,7 @@ public final class EternalVisuals implements ClientModInitializer {
 		Pvp.tick(mc);
 		Smp.tick(mc);
 		Extra.tick(mc);
+		Blades.tick(mc);
 		if (Modules.TITLE.option == 0 && !EternalTitle.useVanilla && mc.currentScreen != null
 				&& mc.currentScreen.getClass() == net.minecraft.client.gui.screen.TitleScreen.class) {
 			mc.setScreen(new EternalTitle());
@@ -103,7 +105,7 @@ public final class EternalVisuals implements ClientModInitializer {
 			if (now) {
 				zoomFactor = new float[] {3f, 4f, 6f}[Modules.ZOOM.option];
 				smoothBefore = mc.options.smoothCameraEnabled;
-				mc.options.smoothCameraEnabled = true;
+				mc.options.smoothCameraEnabled = smoothBefore || Modules.ZOOMSMOOTH.option == 0;
 			} else {
 				mc.options.smoothCameraEnabled = smoothBefore;
 			}

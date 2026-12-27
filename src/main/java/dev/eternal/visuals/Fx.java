@@ -44,14 +44,29 @@ final class Fx {
 		if (!mc.options.getPerspective().isFirstPerson() && !mc.player.isInvisible()) {
 			if (Modules.HALO.enabled) {
 				double y = p.y + mc.player.getHeight() + 0.3 + Math.sin(now / 400.0) * 0.04;
-				circle(buf, m, cam, p.x, y, p.z, 0.25, 0.36, 0xE0000000 | rgb, 0x30000000 | rgb);
+				Glow.ring(buf, m, cam, p.x, y, p.z, 0.32, 0.12, 245, rgb, now);
+				Glow.wall(buf, m, cam, p.x, y, p.z, 0.32, 0.14, 130, rgb, now);
+				for (int i = 0; i < 4; i++) {
+					double a = now / 500.0 + i * Math.PI / 2;
+					Glow.sparkle(buf, m, cam, new Vec3d(p.x + Math.cos(a) * 0.32, y, p.z + Math.sin(a) * 0.32), 0.07, 220, rgb);
+				}
 			}
 			if (Modules.WINGS.enabled) Wings.render(mc, buf, m, cam, p, now, rgb);
 		}
 		if (Modules.AURA.enabled) {
-			double pulse = 0.75 + Math.sin(now / 300.0) * 0.1;
-			circle(buf, m, cam, p.x, p.y + 0.03, p.z, pulse - 0.45, pulse, rgb, 0x90000000 | rgb);
-			circle(buf, m, cam, p.x, p.y + 0.03, p.z, pulse, pulse + 0.05, 0xE0000000 | rgb, 0xE0000000 | rgb);
+			double pulse = 0.75 + Math.sin(now / 300.0) * 0.08;
+			Glow.ring(buf, m, cam, p.x, p.y + 0.03, p.z, pulse, 0.35, 220, rgb, now);
+			Glow.ring(buf, m, cam, p.x, p.y + 0.035, p.z, pulse * 0.55, 0.12, 150, Glow.second(rgb), now);
+			Glow.wall(buf, m, cam, p.x, p.y + 0.03, p.z, pulse, 0.35, 90, rgb, now);
+			// Drehende Strahlen und aufsteigende Funken
+			for (int i = 0; i < 6; i++) {
+				double a1 = now / 900.0 + i * Math.PI / 3;
+				Glow.line(buf, m, cam, new Vec3d(p.x + Math.cos(a1) * pulse * 0.6, p.y + 0.04, p.z + Math.sin(a1) * pulse * 0.6),
+						new Vec3d(p.x + Math.cos(a1) * pulse * 0.95, p.y + 0.04, p.z + Math.sin(a1) * pulse * 0.95), 0.012, 200, rgb);
+				double rise = (now / 1400.0 + i / 6.0) % 1.0;
+				Glow.sparkle(buf, m, cam, new Vec3d(p.x + Math.cos(-a1) * pulse, p.y + rise * 1.6, p.z + Math.sin(-a1) * pulse),
+						0.07 * (1 - rise), 230 * (1 - rise), rgb);
+			}
 		}
 		if (Modules.AURORA.enabled) aurora(buf, m, cam, now, rgb);
 		if (Modules.STARS.enabled) shootingStars(buf, m, cam, now, rgb);
@@ -86,6 +101,13 @@ final class Fx {
 		int alpha = (int) (255 * (1 - t));
 		int solid = (alpha << 24) | rgb, soft = ((alpha / 3) << 24) | rgb, white = (alpha << 24) | 0xFFFFFF;
 		double grow = 1 - Math.pow(1 - t, 3);
+		Glow.ring(buf, m, cam, k.x(), k.y() + 0.08, k.z(), grow * 4.5, 0.8, alpha, rgb, now);
+		for (int i = 0; i < 24; i++) {
+			double a = i * 2.4, up = 0.4 + (i % 5) * 0.35;
+			double reach = grow * (1.2 + (i % 3) * 0.7);
+			Glow.sparkle(buf, m, cam, new Vec3d(k.x() + Math.cos(a) * reach, k.y() + 1 + up * grow - t * t * 2,
+					k.z() + Math.sin(a) * reach), 0.16 * (1 - t), alpha, rgb);
+		}
 
 		if (k.style() == 0) { // Mega-Blitz: flackernde, dicke Zacken vom Himmel
 			Random shape = new Random(k.start() + (now - k.start()) / 90);

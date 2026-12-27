@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import dev.eternal.visuals.Knife;
 import dev.eternal.visuals.Modules;
 
 /** Low Shield und Small Items: verändert nur die eigene Ansicht. */
@@ -28,6 +29,9 @@ public class HeldItemRendererMixin {
 			if (Modules.HANDPOS.option == 0) matrices.translate(0f, -0.1f, 0f);
 			else if (Modules.HANDPOS.option == 1) matrices.translate(0f, 0f, -0.2f);
 			else matrices.translate(towards * 0.12f, 0f, 0f);
+		}
+		if (hand == Hand.MAIN_HAND) {
+			Knife.apply(matrices, item, player.getMainArm() == Arm.RIGHT ? 1f : -1f, swingProgress);
 		}
 		if (item.isEmpty()) return;
 

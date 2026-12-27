@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 import dev.eternal.visuals.mixin.SimpleOptionAccessor;
 
 public final class EternalVisuals implements ClientModInitializer {
-	public static KeyBinding menuKey, zoomKey, waypointKey;
+	public static KeyBinding menuKey, zoomKey, waypointKey, inspectKey;
 	public static float zoomFactor = 3f;
 	private static boolean zooming, smoothBefore, gammaApplied, first = true;
 
@@ -32,6 +32,9 @@ public final class EternalVisuals implements ClientModInitializer {
 		waypointKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.waypoint",
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
 
+		inspectKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.inspect",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
+
 		HudElementRegistry.addFirst(Identifier.of("eternalvisuals", "backdrop"), Extra::renderBackdrop);
 		HudElementRegistry.addLast(Identifier.of("eternalvisuals", "hud"), Hud::render);
 		Effects.init();
@@ -46,6 +49,9 @@ public final class EternalVisuals implements ClientModInitializer {
 	private static void tick(MinecraftClient mc) {
 		while (menuKey.wasPressed()) {
 			if (mc.currentScreen == null) mc.setScreen(new ClickGui());
+		}
+		while (inspectKey.wasPressed()) {
+			if (mc.currentScreen == null) Knife.play();
 		}
 		if (first) {
 			first = false;

@@ -133,6 +133,8 @@ public final class Modules {
 
 	public static final Module BLADES = add("blades", "Messer Skins", false, "Messer statt Schwert, lädt nach dem Schließen kurz neu",
 			"Butterfly Galaxie", "Butterfly Fade", "Butterfly Chrom", "Karambit Galaxie", "Karambit Tiger", "Bajonett Gold");
+	public static final Module TRICKS = add("knifetricks", "Messer Tricks", true, "Zieh-Animation und Taste V, nur mit Messer Skins",
+			"Zufall", "Drehen", "Werfen", "Ansehen");
 	public static final Module SHIELDOPT = register(new Module("shieldoptimizer", "Shield Optimizer", Category.PVP, true,
 			"Zeigt, ab wann dein Schild wirklich blockt und wann er aus ist"));
 	public static final Module SPRINT = register(new Module("sprintmarker", "Sprint Marker", Category.PVP, false,

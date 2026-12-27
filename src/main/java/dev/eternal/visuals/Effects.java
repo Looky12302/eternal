@@ -268,13 +268,19 @@ public final class Effects {
 		Vec3d p = mc.player.getLerpedPos(mc.getRenderTickCounter().getTickProgress(true));
 		double radius = Modules.HAT.option == 0 ? 0.55 : 0.75;
 		double base = p.y + mc.player.getHeight() + 0.05;
-		double top = base + 0.28;
-		int inner = 0xC0000000 | rgb, outer = 0x60000000 | rgb;
+		double top = base + 0.3;
+		long now = System.currentTimeMillis();
+		int other = Glow.second(rgb);
 		for (int i = 0; i < SEGMENTS; i++) {
 			double x1 = p.x + COS[i] * radius, z1 = p.z + SIN[i] * radius;
 			double x2 = p.x + COS[i + 1] * radius, z2 = p.z + SIN[i + 1] * radius;
-			quad(buf, m, cam, p.x, top, p.z, inner, x1, base, z1, outer, x2, base, z2, outer, p.x, top, p.z, inner);
+			int a = Glow.mix(rgb, other, 0.5 + 0.5 * Math.sin(i * Math.PI * 4 / SEGMENTS + now / 350.0));
+			int b = Glow.mix(rgb, other, 0.5 + 0.5 * Math.sin((i + 1) * Math.PI * 4 / SEGMENTS + now / 350.0));
+			quad(buf, m, cam, p.x, top, p.z, 0xE0FFFFFF, x1, base, z1, 0x80000000 | a, x2, base, z2, 0x80000000 | b,
+					p.x, top, p.z, 0xE0FFFFFF);
 		}
+		Glow.ring(buf, m, cam, p.x, base, p.z, radius, 0.12, 230, rgb, now);
+		Glow.sparkle(buf, m, cam, new Vec3d(p.x, top + 0.03, p.z), 0.09, 220, rgb);
 	}
 
 	private static void particle(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, Particle p, double seconds,
@@ -283,24 +289,26 @@ public final class Effects {
 		p.y += p.vy * seconds;
 		p.z += p.vz * seconds;
 		p.vy -= 9 * seconds;
-		int c = ((int) (255 * Math.max(0f, 1 - (now - p.start) / 500f)) << 24) | rgb;
-		double s = 0.05;
-		quad(buf, m, cam, p.x - s, p.y, p.z, c, p.x, p.y - s, p.z, c, p.x + s, p.y, p.z, c, p.x, p.y + s, p.z, c);
-		quad(buf, m, cam, p.x, p.y, p.z - s, c, p.x, p.y - s, p.z, c, p.x, p.y, p.z + s, c, p.x, p.y + s, p.z, c);
+		double left = Math.max(0, 1 - (now - p.start) / 500.0);
+		// Leuchtender Streifen in Flugrichtung
+		Vec3d head = new Vec3d(p.x, p.y, p.z);
+		Vec3d tail = head.subtract(p.vx * 0.07, p.vy * 0.07, p.vz * 0.07);
+		Glow.line(buf, m, cam, tail, head, 0.018, 255 * left, rgb);
+		Body.dot(buf, m, cam, head, 0.06 * left, Glow.argb(220 * left, Glow.second(rgb)));
 	}
 
-	/** Ring, der am Gegner auf und ab wandert. */
+	/** Ring, der am Gegner auf und ab wandert und einen Schweif zieht. */
 	private static void targetRing(MinecraftClient mc, VertexConsumer buf, MatrixStack.Entry m, Vec3d cam,
 			LivingEntity t, long now, int rgb) {
 		Vec3d p = t.getLerpedPos(mc.getRenderTickCounter().getTickProgress(true));
-		double y = p.y + t.getHeight() * (0.5 + 0.5 * Math.sin(now / 350.0));
-		int c = 0xD0000000 | rgb;
-		for (int i = 0; i < SEGMENTS; i++) {
-			quad(buf, m, cam,
-					p.x + COS[i] * 0.6, y, p.z + SIN[i] * 0.6, c,
-					p.x + COS[i] * 0.6, y + 0.06, p.z + SIN[i] * 0.6, c,
-					p.x + COS[i + 1] * 0.6, y + 0.06, p.z + SIN[i + 1] * 0.6, c,
-					p.x + COS[i + 1] * 0.6, y, p.z + SIN[i + 1] * 0.6, c);
+		double phase = now / 350.0;
+		double y = p.y + t.getHeight() * (0.5 + 0.5 * Math.sin(phase));
+		double trailing = -Math.cos(phase) * 0.45;
+		Glow.wall(buf, m, cam, p.x, y, p.z, 0.65, trailing, 150, rgb, now);
+		Glow.ring(buf, m, cam, p.x, y, p.z, 0.65, 0.14, 240, rgb, now);
+		for (int i = 0; i < 3; i++) {
+			double a = now / 220.0 + i * Math.PI * 2 / 3;
+			Glow.sparkle(buf, m, cam, new Vec3d(p.x + Math.cos(a) * 0.65, y, p.z + Math.sin(a) * 0.65), 0.11, 230, rgb);
 		}
 	}
 
@@ -313,52 +321,65 @@ public final class Effects {
 		double e = 0.003;
 		double x1 = pos.getX() + b.minX - e, y1 = pos.getY() + b.minY - e, z1 = pos.getZ() + b.minZ - e;
 		double x2 = pos.getX() + b.maxX + e, y2 = pos.getY() + b.maxY + e, z2 = pos.getZ() + b.maxZ + e;
-		int c = 0x50000000 | rgb;
+		double pulse = 0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 300.0);
+		int c = Glow.argb(30 + 28 * pulse, rgb);
 		quad(buf, m, cam, x1, y1, z1, c, x2, y1, z1, c, x2, y1, z2, c, x1, y1, z2, c);
 		quad(buf, m, cam, x1, y2, z1, c, x2, y2, z1, c, x2, y2, z2, c, x1, y2, z2, c);
 		quad(buf, m, cam, x1, y1, z1, c, x2, y1, z1, c, x2, y2, z1, c, x1, y2, z1, c);
 		quad(buf, m, cam, x1, y1, z2, c, x2, y1, z2, c, x2, y2, z2, c, x1, y2, z2, c);
 		quad(buf, m, cam, x1, y1, z1, c, x1, y1, z2, c, x1, y2, z2, c, x1, y2, z1, c);
 		quad(buf, m, cam, x2, y1, z1, c, x2, y1, z2, c, x2, y2, z2, c, x2, y2, z1, c);
+		// Leuchtende Kanten
+		double[] xs = {x1, x2}, ys = {y1, y2}, zs = {z1, z2};
+		for (int i = 0; i < 2; i++) {
+			for (int j = 0; j < 2; j++) {
+				Glow.line(buf, m, cam, new Vec3d(x1, ys[i], zs[j]), new Vec3d(x2, ys[i], zs[j]), 0.006, 230, rgb);
+				Glow.line(buf, m, cam, new Vec3d(xs[i], y1, zs[j]), new Vec3d(xs[i], y2, zs[j]), 0.006, 230, rgb);
+				Glow.line(buf, m, cam, new Vec3d(xs[i], ys[j], z1), new Vec3d(xs[i], ys[j], z2), 0.006, 230, rgb);
+			}
+		}
 	}
 
 	private static void trail(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, int rgb) {
+		int other = Glow.second(rgb);
 		for (int i = 0; i + 1 < trail.size(); i++) {
 			Vec3d a = trail.get(i), b = trail.get(i + 1);
-			int ca = ((150 * i / trail.size()) << 24) | rgb;
-			int cb = ((150 * (i + 1) / trail.size()) << 24) | rgb;
-			quad(buf, m, cam, a.x, a.y + 0.1, a.z, ca, b.x, b.y + 0.1, b.z, cb,
-					b.x, b.y + 0.7, b.z, cb, a.x, a.y + 0.7, a.z, ca);
+			double fa = i / (double) trail.size(), fb = (i + 1) / (double) trail.size();
+			int ca = Glow.mix(other, rgb, fa), cb = Glow.mix(other, rgb, fb);
+			// Band, das nach hinten schmaler wird und oben und unten ausblendet
+			for (int dir = -1; dir <= 1; dir += 2) {
+				quad(buf, m, cam, a.x, a.y + 0.45, a.z, Glow.argb(170 * fa, ca), b.x, b.y + 0.45, b.z, Glow.argb(170 * fb, cb),
+						b.x, b.y + 0.45 + dir * 0.38 * fb, b.z, cb, a.x, a.y + 0.45 + dir * 0.38 * fa, a.z, ca);
+			}
+			Glow.line(buf, m, cam, a.add(0, 0.45, 0), b.add(0, 0.45, 0), 0.012, 220 * fb, cb);
 		}
 	}
 
 	private static void ring(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, Ring r, long now, int rgb) {
-		float t = Math.min(1f, (now - r.start()) / 600f);
-		double outer = 0.3 + 1.7 * (1 - (1 - t) * (1 - t));
-		double inner = outer - 0.25;
-		int edge = ((int) (220 * (1 - t)) << 24) | rgb;
-		for (int i = 0; i < SEGMENTS; i++) {
-			quad(buf, m, cam,
-					r.x() + COS[i] * inner, r.y(), r.z() + SIN[i] * inner, rgb,
-					r.x() + COS[i] * outer, r.y(), r.z() + SIN[i] * outer, edge,
-					r.x() + COS[i + 1] * outer, r.y(), r.z() + SIN[i + 1] * outer, edge,
-					r.x() + COS[i + 1] * inner, r.y(), r.z() + SIN[i + 1] * inner, rgb);
+		double t = Math.min(1, (now - r.start()) / 600.0);
+		double out = 0.3 + 1.7 * (1 - Math.pow(1 - t, 3));
+		double fade = 1 - t;
+		Glow.ring(buf, m, cam, r.x(), r.y(), r.z(), out, 0.4, 240 * fade, rgb, now);
+		Glow.ring(buf, m, cam, r.x(), r.y() + 0.01, r.z(), out * 0.6, 0.2, 150 * fade, Glow.second(rgb), now);
+		Glow.wall(buf, m, cam, r.x(), r.y(), r.z(), out, 0.5 * fade, 130 * fade, rgb, now);
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4 + r.start() % 7;
+			Glow.sparkle(buf, m, cam, new Vec3d(r.x() + Math.cos(a) * out, r.y() + 0.1 + t * 0.5, r.z() + Math.sin(a) * out),
+					0.09 * fade, 230 * fade, rgb);
 		}
 	}
 
 	private static void bolt(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, Bolt b, double width, long now, int rgb) {
-		int alpha = (int) (255 * Math.max(0f, 1 - (now - b.start()) / 350f));
-		beam(buf, m, cam, b.points(), width * 3.5, ((alpha / 3) << 24) | rgb);
-		beam(buf, m, cam, b.points(), width, (alpha << 24) | 0xFFFFFF);
-	}
-
-	private static void beam(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double[][] p, double w, int color) {
+		double alpha = 255 * Math.max(0, 1 - (now - b.start()) / 350.0);
+		double[][] p = b.points();
 		for (int i = 0; i + 1 < p.length; i++) {
-			double[] a = p[i], b = p[i + 1];
-			quad(buf, m, cam, a[0] - w, a[1], a[2], color, a[0] + w, a[1], a[2], color,
-					b[0] + w, b[1], b[2], color, b[0] - w, b[1], b[2], color);
-			quad(buf, m, cam, a[0], a[1], a[2] - w, color, a[0], a[1], a[2] + w, color,
-					b[0], b[1], b[2] + w, color, b[0], b[1], b[2] - w, color);
+			Vec3d a = new Vec3d(p[i][0], p[i][1], p[i][2]), c = new Vec3d(p[i + 1][0], p[i + 1][1], p[i + 1][2]);
+			Glow.line(buf, m, cam, a, c, width, alpha, rgb);
+			// Seitenäste
+			if (i % 3 == 1) {
+				double side = width * 22 * ((i % 2 == 0) ? 1 : -1);
+				Glow.line(buf, m, cam, a, a.add(side, (c.y - a.y) * 0.8, side * 0.6), width * 0.45, alpha * 0.7, Glow.second(rgb));
+			}
 		}
 	}
 
@@ -376,24 +397,14 @@ public final class Effects {
 			s[1] += 0.25 * seconds;
 			s[2] += Math.cos(now / 1100.0 + i) * 0.15 * seconds;
 
-			// Quadrat zur Kamera drehen
-			double tx = cam.x - s[0], ty = cam.y - s[1], tz = cam.z - s[2];
-			double flat = Math.sqrt(tx * tx + tz * tz);
-			double distance = Math.sqrt(flat * flat + ty * ty);
-			if (distance < 1.2 || flat < 0.01) continue;
-			double size = 0.03;
-			double rx = tz / flat * size, rz = -tx / flat * size;
-			double ux = -ty * tx / (distance * flat) * size;
-			double uy = flat / distance * size;
-			double uz = -ty * tz / (distance * flat) * size;
-
-			int alpha = 120 + (int) (110 * Math.sin(now / 250.0 + i * 1.7));
-			int c = (alpha << 24) | rgb;
-			quad(buf, m, cam,
-					s[0] - rx, s[1], s[2] - rz, c,
-					s[0] - ux, s[1] - uy, s[2] - uz, c,
-					s[0] + rx, s[1], s[2] + rz, c,
-					s[0] + ux, s[1] + uy, s[2] + uz, c);
+			double dx = s[0] - cam.x, dy = s[1] - cam.y, dz = s[2] - cam.z;
+			if (dx * dx + dy * dy + dz * dz < 1.44) continue;
+			double blink = 0.5 + 0.5 * Math.sin(now / 250.0 + i * 1.7);
+			Vec3d at = new Vec3d(s[0], s[1], s[2]);
+			int color = i % 3 == 0 ? Glow.second(rgb) : rgb;
+			// Nur jeder sechste ist ein Stern, die anderen weiche Punkte, das spart Leistung
+			if (i % 6 == 0) Glow.sparkle(buf, m, cam, at, 0.05 + 0.04 * blink, 120 + 130 * blink, color);
+			else Body.dot(buf, m, cam, at, 0.035, Glow.argb(100 + 130 * blink, color));
 		}
 	}
 }

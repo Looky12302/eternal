@@ -16,7 +16,7 @@ final class Aurora {
 	 */
 	static void render(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double radius, long now,
 			int low, int mid, int high, double strength) {
-		if (Sky.fogActive()) return;
+		if (Sky.skyHidden()) return;
 		int columns = Modules.SKYDETAIL.option == 1 ? 120 : Modules.SKYDETAIL.option == 0 ? 80 : 44;
 		double time = now / 5200.0;
 		int[] colors = {low, low, mid, high, high};

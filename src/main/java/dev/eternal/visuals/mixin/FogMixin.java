@@ -49,11 +49,11 @@ public class FogMixin {
 	// Auch Himmel (4) und Wolken (5) verschwinden im Nebel
 	@ModifyVariable(method = WRITE, at = @At("HEAD"), argsOnly = true, ordinal = 4)
 	private float eternal$skyEnd(float end, ByteBuffer buffer) {
-		return Sky.fogActive() ? Math.min(end, Sky.fogEnd()) : end;
+		return Sky.skyHidden() ? Math.min(end, Sky.fogEnd()) : end;
 	}
 
 	@ModifyVariable(method = WRITE, at = @At("HEAD"), argsOnly = true, ordinal = 5)
 	private float eternal$cloudEnd(float end, ByteBuffer buffer) {
-		return Sky.fogActive() ? Math.min(end, Sky.fogEnd() * 1.5f) : end;
+		return Sky.skyHidden() ? Math.min(end, Sky.fogEnd() * 1.5f) : end;
 	}
 }

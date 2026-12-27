@@ -31,7 +31,7 @@ final class World3d {
 		if (Modules.ATMOSPHERE.enabled) atmosphere(buf, m, cam, now, seconds, rgb);
 		GroundFog.render(mc, buf, m, cam, now);
 		Mist.render(buf, m, cam, now);
-		if (Modules.SKYRING.enabled && !Sky.fogActive()) skyRing(buf, m, cam, now, rgb);
+		if (Modules.SKYRING.enabled && !Sky.skyHidden()) skyRing(buf, m, cam, now, rgb);
 		if (Modules.ORBIT.enabled) orbit(mc, buf, m, cam, now, rgb);
 	}
 

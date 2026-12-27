@@ -34,6 +34,11 @@ public final class Sky {
 		return Modules.FOG.enabled && MinecraftClient.getInstance().world != null && !inFluid();
 	}
 
+	/** Nur wenn "Himmel im Nebel" aus ist, verschluckt der Nebel auch den Himmel. */
+	public static boolean skyHidden() {
+		return fogActive() && !Modules.FOGSKY.enabled;
+	}
+
 	/** Die Menüfarbe, leicht mit Grau gemischt, damit es wie Nebel aussieht. */
 	public static int mistColor() {
 		int color = Glow.mix(Modules.accent() & 0xFFFFFF, 0x9C9EA8, 0.22);

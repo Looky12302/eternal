@@ -16,7 +16,7 @@ import dev.eternal.visuals.Sky;
 public class SkyMixin {
 	@Inject(method = "updateRenderState", at = @At("TAIL"))
 	private void eternal$sky(ClientWorld world, float tickProgress, Camera camera, SkyRenderState state, CallbackInfo ci) {
-		if (Sky.fogActive()) {
+		if (Sky.skyHidden()) {
 			// Sonne, Mond und Sterne sollen nicht durch den Nebel leuchten
 			state.skyColor = 0xFF000000 | Sky.mistColor();
 			state.sunriseAndSunsetColor = 0;

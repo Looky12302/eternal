@@ -11,7 +11,8 @@ import net.minecraft.world.Heightmap;
  * Die Berechnung läuft nur 20-mal pro Sekunde, gezeichnet wird in jedem Frame.
  */
 final class GroundFog {
-	private static final double CELL = 2.0;
+	private static double cell = 2.0; // unten fein, oben weiter auseinander
+	private static boolean high;
 	private static final int MAX = 25; // Punkte pro Seite
 	private static final double[] HEIGHT = {0.25, 0.7, 1.25, 1.9, 2.7, 3.7};
 	private static final double[] STRENGTH = {0.9, 1.0, 0.82, 0.62, 0.42, 0.25};
@@ -25,10 +26,14 @@ final class GroundFog {
 	private static Object lastWorld;
 
 	static void render(MinecraftClient mc, VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now) {
-		if (!Sky.fogActive()) return;
-		double snapX = (Math.floor(cam.x / CELL) - MAX / 2) * CELL, snapZ = (Math.floor(cam.z / CELL) - MAX / 2) * CELL;
-		if (now - lastBuild >= 50 || mc.world != lastWorld || Math.abs(snapX - originX) > CELL * 3
-				|| Math.abs(snapZ - originZ) > CELL * 3) {
+		if (!Sky.fogActive() || Modules.BLIND.enabled) return;
+		boolean wantHigh = Modules.FOGHIGH.enabled;
+		boolean switched = wantHigh != high;
+		high = wantHigh;
+		cell = high ? 4.0 : 2.0;
+		double snapX = (Math.floor(cam.x / cell) - MAX / 2) * cell, snapZ = (Math.floor(cam.z / cell) - MAX / 2) * cell;
+		if (switched || now - lastBuild >= 50 || mc.world != lastWorld || Math.abs(snapX - originX) > cell * 3
+				|| Math.abs(snapZ - originZ) > cell * 3) {
 			build(mc, cam, snapX, snapZ, now);
 		}
 
@@ -39,10 +44,10 @@ final class GroundFog {
 				for (int k = 0; k + 1 < points; k++) {
 					// Ganz durchsichtige Felder gar nicht erst zeichnen
 					if (((c[i][k] | c[i + 1][k] | c[i][k + 1] | c[i + 1][k + 1]) >>> 24) == 0) continue;
-					double x = originX + i * CELL, z = originZ + k * CELL;
+					double x = originX + i * cell, z = originZ + k * cell;
 					Effects.quad(buf, m, cam,
-							x, h[i][k], z, c[i][k], x + CELL, h[i + 1][k], z, c[i + 1][k],
-							x + CELL, h[i + 1][k + 1], z + CELL, c[i + 1][k + 1], x, h[i][k + 1], z + CELL, c[i][k + 1]);
+							x, h[i][k], z, c[i][k], x + cell, h[i + 1][k], z, c[i + 1][k],
+							x + cell, h[i + 1][k + 1], z + cell, c[i + 1][k + 1], x, h[i][k + 1], z + cell, c[i][k + 1]);
 				}
 			}
 		}
@@ -58,22 +63,22 @@ final class GroundFog {
 		layers = detail == 1 ? 6 : detail == 0 ? 4 : 3;
 		points = detail == 2 ? 17 : MAX;
 		int offset = (MAX - points) / 2;
-		originX += offset * CELL;
-		originZ += offset * CELL;
+		originX += offset * cell;
+		originZ += offset * cell;
 
 		for (int i = 0; i < points; i++) {
 			for (int k = 0; k < points; k++) {
 				int top = mc.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-						(int) Math.floor(originX + i * CELL), (int) Math.floor(originZ + k * CELL));
+						(int) Math.floor(originX + i * cell), (int) Math.floor(originZ + k * cell));
 				// In Höhlen und unter Dächern liegt der Nebel auf Fusshöhe
-				ground[i][k] = top > cam.y + 4 ? cam.y - 1.6 : Math.max(top, cam.y - 14);
+				ground[i][k] = !high && top > cam.y + 4 ? cam.y - 1.6 : Math.max(top, cam.y - 14);
 			}
 		}
 
 		int mist = Glow.mix(Sky.mistColor(), 0xFFFFFF, 0.14 * daylight(mc));
 		double thickness = 0.55 + Math.min(4, Modules.FOG.option) * 0.19;
 		double time = (now % 10_000_000L) / 1000.0;
-		double half = (points - 1) * CELL / 2;
+		double half = (points - 1) * cell / 2;
 
 		for (int i = 0; i < points; i++) {
 			for (int k = 0; k < points; k++) {
@@ -87,7 +92,7 @@ final class GroundFog {
 					}
 				}
 				double base = sum / n;
-				double x = originX + i * CELL, z = originZ + k * CELL;
+				double x = originX + i * cell, z = originZ + k * cell;
 				double dx = x - cam.x, dz = z - cam.z;
 				double flat = Math.sqrt(dx * dx + dz * dz);
 				// Am Rand weich auslaufen
@@ -97,10 +102,10 @@ final class GroundFog {
 					double cloud = noise((x + windX) * 0.13 + layer * 17, (z + windZ) * 0.13) * 0.68
 							+ noise((x - windZ) * 0.37, (z + windX) * 0.37 + layer * 31) * 0.32;
 					double dense = Math.max(0, Math.min(1, (cloud - 0.33) * 2.4));
-					double y = base + HEIGHT[layer] + (noise(x * 0.09 + time * 0.15, z * 0.09 + layer * 7) - 0.5) * 0.9;
+					double y = base + (high ? 11 + HEIGHT[layer] * 1.7 : HEIGHT[layer]) + (noise(x * 0.09 + time * 0.15, z * 0.09 + layer * 7) - 0.5) * 0.9;
 					// Schichten auf Augenhöhe ausdünnen, sonst sieht man harte Kanten
 					double eye = Math.min(1, 0.15 + Math.abs(y - cam.y) * 0.8);
-					double near = Math.min(1, 0.25 + flat / 6);
+					double near = high ? 1 : Math.min(1, 0.25 + flat / 6);
 					lift[layer][i][k] = y;
 					colors[layer][i][k] = Glow.argb(92 * thickness * STRENGTH[layer] * dense * border * eye * near, mist);
 				}

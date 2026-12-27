@@ -72,6 +72,22 @@ final class Extra {
 		}
 	}
 
+	/** Weicher dunkler Rand, der leicht pulsiert. */
+	private static void blindEdges(DrawContext ctx, int w, int h) {
+		int rgb = Sky.mistColor();
+		double pulse = 0.9 + 0.1 * Math.sin(System.currentTimeMillis() / 900.0);
+		int strong = Glow.argb(225 * pulse, rgb);
+		ctx.fillGradient(0, 0, w, h * 2 / 5, strong, rgb);
+		ctx.fillGradient(0, h - h * 2 / 5, w, h, rgb, strong);
+		int steps = 24, band = Math.max(1, w / 4 / steps);
+		for (int i = 0; i < steps; i++) {
+			double left = 1 - i / (double) steps;
+			int color = Glow.argb(150 * pulse * left * left, rgb);
+			ctx.fill(i * band, 0, (i + 1) * band, h, color);
+			ctx.fill(w - (i + 1) * band, 0, w - i * band, h, color);
+		}
+	}
+
 	/** Liegt hinter dem normalen HUD, damit Hotbar und Herzen sichtbar bleiben. */
 	static void renderBackdrop(DrawContext ctx, RenderTickCounter counter) {
 		MinecraftClient mc = MinecraftClient.getInstance();
@@ -79,6 +95,7 @@ final class Extra {
 		int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
 		int rgb = Modules.accent() & 0x00FFFFFF;
 
+		if (Modules.BLIND.enabled && Sky.fogActive()) blindEdges(ctx, w, h);
 		if (Modules.VIGNETTE.enabled) {
 			int alpha = Modules.VIGNETTE.option == 0 ? 0x38 : Modules.VIGNETTE.option == 1 ? 0x60 : 0x90;
 			int edge = (alpha << 24) | rgb;

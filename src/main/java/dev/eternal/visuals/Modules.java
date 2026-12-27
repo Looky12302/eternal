@@ -60,6 +60,10 @@ public final class Modules {
 			"Galaxie", "Nebula", "Sonnenuntergang", "Aurora Nacht", "Deep Space"));
 	public static final Module FOG = register(new Module("customfog", "Nebel", Category.VISUAL, false,
 			"Echter Nebel in deiner Menüfarbe", "Leicht", "Mittel", "Dicht", "Sehr dicht", "Extrem"));
+	public static final Module BLIND = register(new Module("blindfog", "Blindheits-Nebel", Category.VISUAL, false,
+			"Wie Blindheit, aber weich und in deiner Farbe", "Mittel", "Weit", "Eng"));
+	public static final Module FOGHIGH = register(new Module("foghigh", "Nebel Oben", Category.VISUAL, false,
+			"An: Nebel hängt oben in der Luft. Aus: Nebel liegt am Boden"));
 	public static final Module FOGSKY = register(new Module("fogsky", "Himmel im Nebel", Category.VISUAL, true,
 			"Der Himmel bleibt über dem Nebel sichtbar"));
 	public static final Module KILLFX = effect("killfx", "Kill Effekt", "Wenn dein Gegner stirbt", "Mega-Blitz", "Lichtturm", "Spirale", "Ringe", "Zufall");

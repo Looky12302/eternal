@@ -14,7 +14,7 @@ final class Mist {
 	private static final boolean[] placed = new boolean[MAX];
 
 	static void render(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now) {
-		if (!Sky.fogActive()) return;
+		if (!Sky.distanceFog() || Modules.BLIND.enabled) return;
 		int count = Modules.SKYDETAIL.option == 1 ? MAX : Modules.SKYDETAIL.option == 0 ? 36 : 18;
 		int color = Glow.mix(Sky.mistColor(), 0xFFFFFF, 0.18);
 		// Je dichter der Nebel, desto näher und kräftiger die Schwaden

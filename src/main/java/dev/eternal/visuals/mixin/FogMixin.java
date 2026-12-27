@@ -20,7 +20,7 @@ public class FogMixin {
 	@Inject(method = "getFogColor", at = @At("RETURN"))
 	private void eternal$color(CallbackInfoReturnable<Vector4f> cir) {
 		Vector4f fog = cir.getReturnValue();
-		if (Sky.fogActive()) {
+		if (Sky.distanceFog()) {
 			int mist = Sky.mistColor();
 			fog.x = ((mist >> 16) & 255) / 255f;
 			fog.y = ((mist >> 8) & 255) / 255f;
@@ -38,12 +38,12 @@ public class FogMixin {
 	// Reihenfolge der Werte: Nebel-Start (0), Nebel-Ende (1)
 	@ModifyVariable(method = WRITE, at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float eternal$start(float start, ByteBuffer buffer) {
-		return Sky.fogActive() ? Math.min(start, Sky.fogStart()) : start;
+		return Sky.distanceFog() ? Math.min(start, Sky.fogStart()) : start;
 	}
 
 	@ModifyVariable(method = WRITE, at = @At("HEAD"), argsOnly = true, ordinal = 1)
 	private float eternal$end(float end, ByteBuffer buffer) {
-		return Sky.fogActive() ? Math.min(end, Sky.fogEnd()) : end;
+		return Sky.distanceFog() ? Math.min(end, Sky.fogEnd()) : end;
 	}
 
 	// Auch Himmel (4) und Wolken (5) verschwinden im Nebel

@@ -36,7 +36,9 @@ public final class Sky {
 
 	/** Die Menüfarbe, leicht mit Grau gemischt, damit es wie Nebel aussieht. */
 	public static int mistColor() {
-		return Glow.mix(Modules.accent() & 0xFFFFFF, 0x9C9EA8, 0.22);
+		int color = Glow.mix(Modules.accent() & 0xFFFFFF, 0x9C9EA8, 0.22);
+		MinecraftClient mc = MinecraftClient.getInstance();
+		return mc.world == null ? color : Glow.mix(0x000000, color, GroundFog.daylight(mc));
 	}
 
 	// Leicht, Mittel, Dicht, Sehr dicht, Extrem (negativ heisst: schon direkt vor dir etwas Nebel)

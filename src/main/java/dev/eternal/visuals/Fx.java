@@ -135,21 +135,16 @@ final class Fx {
 				double a = i * 0.28 + t * 9, y = k.y() + i * 0.07 * grow * 1.4, r = 1.3 - i * 0.01;
 				for (int side = 0; side < 2; side++) {
 					double x = k.x() + Math.cos(a + side * Math.PI) * r, z = k.z() + Math.sin(a + side * Math.PI) * r;
-					diamond(buf, m, cam, x, y, z, 0.09, side == 0 ? solid : white);
+					Glow.sparkle(buf, m, cam, new Vec3d(x, y, z), 0.16 * (1 - t * 0.5), alpha, rgb);
+					Body.dot(buf, m, cam, new Vec3d(x, y, z), 0.09, side == 0 ? solid : white);
 				}
 			}
 		} else { // Ringe
 			for (int i = 0; i < 4; i++) {
 				double r = grow * (2 + i);
-				circle(buf, m, cam, k.x(), k.y() + 0.2 + i * 0.5, k.z(), r, r + 0.2, rgb, solid);
+				Glow.ring(buf, m, cam, k.x(), k.y() + 0.2 + i * 0.5, k.z(), r, 0.35, alpha, rgb, now);
 			}
 		}
-	}
-
-	private static void diamond(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double x, double y, double z,
-			double s, int c) {
-		Effects.quad(buf, m, cam, x - s, y, z, c, x, y - s, z, c, x + s, y, z, c, x, y + s, z, c);
-		Effects.quad(buf, m, cam, x, y, z - s, c, x, y - s, z, c, x, y, z + s, c, x, y + s, z, c);
 	}
 
 	private static void beam(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double x1, double y1, double z1,

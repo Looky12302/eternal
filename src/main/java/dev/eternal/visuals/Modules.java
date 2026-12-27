@@ -95,7 +95,8 @@ public final class Modules {
 
 	public static final Module HEARTS = register(new Module("hearts", "Herzen Anzeige", Category.PVP, true,
 			"Herzen über den Köpfen, nur bei Sichtkontakt. Serverregeln prüfen!", "Spieler", "Alle"));
-	public static final Module ATMOSPHERE = effect("atmosphere", "Atmosphäre", "Partikel in der Welt", "Schnee", "Blüten", "Glühwürmchen");
+	public static final Module ATMOSPHERE = effect("atmosphere", "Atmosphäre", "Partikel in der Welt", "Schnee", "Blüten", "Glühwürmchen",
+			"Herbstlaub", "Glut", "Seifenblasen");
 	public static final Module SKYRING = effect("skyring", "Himmelsring", "Drehender Ring am Himmel in deiner Farbe");
 	public static final Module ORBIT = effect("orbit", "Splitter", "Kreisende Kristallsplitter, sichtbar mit F5");
 

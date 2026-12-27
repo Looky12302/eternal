@@ -29,6 +29,7 @@ final class World3d {
 
 		if (Modules.HEARTS.enabled) hearts(mc, buf, m, cam);
 		if (Modules.ATMOSPHERE.enabled) atmosphere(buf, m, cam, now, seconds, rgb);
+		GroundFog.render(mc, buf, m, cam, now);
 		Mist.render(buf, m, cam, now);
 		if (Modules.SKYRING.enabled && !Sky.fogActive()) skyRing(buf, m, cam, now, rgb);
 		if (Modules.ORBIT.enabled) orbit(mc, buf, m, cam, now, rgb);
@@ -102,8 +103,8 @@ final class World3d {
 				placed[i] = true;
 			}
 			// Schnee fällt, Blüten fallen und treiben, Glühwürmchen schwirren
-			double fall = style == 0 ? -1.2 : style == 1 ? -0.6 : Math.sin(now / 700.0 + i) * 0.3;
-			double drift = style == 0 ? 0.15 : style == 1 ? 0.7 : 0.45;
+			double fall = style == 0 ? -1.2 : style == 1 || style == 3 ? -0.6 : style == 4 ? 0.7 : style == 5 ? 0.3 : Math.sin(now / 700.0 + i) * 0.3;
+			double drift = style == 0 ? 0.15 : style == 1 || style == 3 ? 0.7 : 0.45;
 			f[0] += Math.sin(now / 900.0 + i) * drift * seconds;
 			f[1] += fall * seconds;
 			f[2] += Math.cos(now / 1100.0 + i * 1.3) * drift * seconds;
@@ -115,6 +116,16 @@ final class World3d {
 				else Body.dot(buf, m, cam, at, 0.028 + (i % 4) * 0.008, 0xE0FFFFFF);
 			} else if (style == 1) {
 				petal(buf, m, cam, at, now / 500.0 + i, i);
+			} else if (style == 3) {
+				leaf(buf, m, cam, at, now / 650.0 + i, i);
+			} else if (style == 4) {
+				double blink = 0.5 + 0.5 * Math.sin(now / 120.0 + i * 3);
+				Body.dot(buf, m, cam, at, 0.09, Glow.argb(90 * blink, 0xFF5A10));
+				Body.dot(buf, m, cam, at, 0.022, Glow.argb(150 + 105 * blink, 0xFFD060));
+			} else if (style == 5) {
+				double size = 0.05 + (i % 5) * 0.012;
+				Body.dot(buf, m, cam, at, size * 1.5, 0x30C8E8FF);
+				Body.dot(buf, m, cam, at.add(size * 0.4, size * 0.4, 0), size * 0.28, 0xF0FFFFFF);
 			} else {
 				double blink = 0.5 + 0.5 * Math.sin(now / 260.0 + i * 2);
 				Body.dot(buf, m, cam, at, 0.14, Glow.argb(70 * blink, 0xC8FF40));
@@ -131,6 +142,17 @@ final class World3d {
 		int tip = i % 3 == 0 ? 0xE0FFD6EA : 0xE0FF8FC4, root = 0xE0FFF0F8;
 		Effects.quad(buf, m, cam, p.x - ax, p.y - ay, p.z - az, root, p.x + bx, p.y + by, p.z + bz, tip,
 				p.x + ax, p.y + ay, p.z + az, tip, p.x - bx, p.y - by, p.z - bz, tip);
+	}
+
+	private static void leaf(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, Vec3d p, double turn, int i) {
+		int[] tones = {0xF0E8801C, 0xF0C8401A, 0xF0E8B828, 0xF0A0521E};
+		int color = tones[i % tones.length];
+		double s = 0.11;
+		double ax = Math.cos(turn) * s, az = Math.sin(turn) * s, ay = Math.sin(turn * 1.4) * s * 0.8;
+		double bx = -Math.sin(turn) * s * 0.55, bz = Math.cos(turn) * s * 0.55, by = Math.cos(turn * 1.1) * s * 0.55;
+		Effects.quad(buf, m, cam, p.x - ax, p.y - ay, p.z - az, color, p.x + bx, p.y + by, p.z + bz, color,
+				p.x + ax, p.y + ay, p.z + az, color, p.x - bx, p.y - by, p.z - bz, color);
+		Body.line(buf, m, cam, p.add(-ax * 1.35, -ay * 1.35, -az * 1.35), p.add(ax, ay, az), 0.004, 0xF0603010);
 	}
 
 	/** Grosser, schräger Ring am Himmel mit Lichtpunkten, die auf ihm laufen. */

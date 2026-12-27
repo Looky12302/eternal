@@ -108,40 +108,90 @@ final class World3d {
 			f[2] += Math.cos(now / 1100.0 + i * 1.3) * drift * seconds;
 
 			if (cam.squaredDistanceTo(f[0], f[1], f[2]) < 2) continue;
-			double s = style == 1 ? 0.06 : 0.03;
-			int color = style == 0 ? 0xD0FFFFFF : style == 1 ? 0xD0FFA8D0
-					: ((int) (130 + 100 * Math.sin(now / 200.0 + i * 2)) << 24) | 0xD8FF60;
-			double turn = now / 400.0 + i;
-			double ax = Math.cos(turn) * s, az = Math.sin(turn) * s;
-			Effects.quad(buf, m, cam, f[0] - ax, f[1], f[2] - az, color, f[0], f[1] - s, f[2], color,
-					f[0] + ax, f[1], f[2] + az, color, f[0], f[1] + s, f[2], color);
+			Vec3d at = new Vec3d(f[0], f[1], f[2]);
+			if (style == 0) {
+				if (i % 9 == 0) Glow.sparkle(buf, m, cam, at, 0.08, 220, 0xBFE0FF);
+				else Body.dot(buf, m, cam, at, 0.028 + (i % 4) * 0.008, 0xE0FFFFFF);
+			} else if (style == 1) {
+				petal(buf, m, cam, at, now / 500.0 + i, i);
+			} else {
+				double blink = 0.5 + 0.5 * Math.sin(now / 260.0 + i * 2);
+				Body.dot(buf, m, cam, at, 0.14, Glow.argb(70 * blink, 0xC8FF40));
+				Body.dot(buf, m, cam, at, 0.03, Glow.argb(120 + 135 * blink, 0xF8FFC0));
+			}
 		}
 	}
 
-	/** Grosser, schräger Ring am Himmel, der sich langsam dreht. */
+	/** Blütenblatt, das beim Fallen taumelt. */
+	private static void petal(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, Vec3d p, double turn, int i) {
+		double s = 0.07;
+		double ax = Math.cos(turn) * s, az = Math.sin(turn) * s, ay = Math.sin(turn * 1.7) * s * 0.7;
+		double bx = -Math.sin(turn) * s * 0.55, bz = Math.cos(turn) * s * 0.55, by = Math.cos(turn * 1.3) * s * 0.55;
+		int tip = i % 3 == 0 ? 0xE0FFD6EA : 0xE0FF8FC4, root = 0xE0FFF0F8;
+		Effects.quad(buf, m, cam, p.x - ax, p.y - ay, p.z - az, root, p.x + bx, p.y + by, p.z + bz, tip,
+				p.x + ax, p.y + ay, p.z + az, tip, p.x - bx, p.y - by, p.z - bz, tip);
+	}
+
+	/** Grosser, schräger Ring am Himmel mit Lichtpunkten, die auf ihm laufen. */
 	private static void skyRing(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now, int rgb) {
 		double spin = now / 20000.0;
-		for (int i = 0; i < 72; i++) {
-			double a = spin + Math.PI * 2 * i / 72, b = spin + Math.PI * 2 * (i + 1) / 72;
-			int ca = ((int) (90 + 70 * Math.sin(a * 3)) << 24) | rgb, cb = ((int) (90 + 70 * Math.sin(b * 3)) << 24) | rgb;
-			Effects.quad(buf, m, cam,
-					cam.x + Math.cos(a) * 80, cam.y + 45 + Math.sin(a) * 25, cam.z + Math.sin(a) * 80, ca,
-					cam.x + Math.cos(b) * 80, cam.y + 45 + Math.sin(b) * 25, cam.z + Math.sin(b) * 80, cb,
-					cam.x + Math.cos(b) * 88, cam.y + 48 + Math.sin(b) * 27, cam.z + Math.sin(b) * 88, rgb,
-					cam.x + Math.cos(a) * 88, cam.y + 48 + Math.sin(a) * 27, cam.z + Math.sin(a) * 88, rgb);
+		int other = Glow.second(rgb);
+		double[] size = {0.92, 1.0, 1.1, 1.16};
+		double[] strength = {0, 150, 60, 0};
+		for (int i = 0; i < 90; i++) {
+			double a = spin + Math.PI * 2 * i / 90, b = spin + Math.PI * 2 * (i + 1) / 90;
+			double wa = 0.65 + 0.35 * Math.sin(a * 3 - now / 900.0), wb = 0.65 + 0.35 * Math.sin(b * 3 - now / 900.0);
+			int ca = Glow.mix(rgb, other, 0.5 + 0.5 * Math.sin(a * 2)), cb = Glow.mix(rgb, other, 0.5 + 0.5 * Math.sin(b * 2));
+			for (int k = 0; k < 3; k++) {
+				Vec3d p0 = ringPoint(cam, a, size[k]), p1 = ringPoint(cam, b, size[k]);
+				Vec3d p2 = ringPoint(cam, b, size[k + 1]), p3 = ringPoint(cam, a, size[k + 1]);
+				Effects.quad(buf, m, cam, p0.x, p0.y, p0.z, Glow.argb(strength[k] * wa, ca), p1.x, p1.y, p1.z,
+						Glow.argb(strength[k] * wb, cb), p2.x, p2.y, p2.z, Glow.argb(strength[k + 1] * wb, cb), p3.x, p3.y, p3.z,
+						Glow.argb(strength[k + 1] * wa, ca));
+			}
+			Body.line(buf, m, cam, ringPoint(cam, a, 1.0), ringPoint(cam, b, 1.0), 0.12, Glow.argb(200 * wa, 0xFFFFFF));
+		}
+		for (int i = 0; i < 6; i++) {
+			double a = now / 6000.0 + i * Math.PI / 3;
+			Glow.sparkle(buf, m, cam, ringPoint(cam, a, 1.0), 2.2, 230, rgb);
 		}
 	}
 
+	private static Vec3d ringPoint(Vec3d cam, double a, double scale) {
+		return new Vec3d(cam.x + Math.cos(a) * 82 * scale, cam.y + 45 + Math.sin(a) * 25 * scale, cam.z + Math.sin(a) * 82 * scale);
+	}
+
+	/** Geschliffene Kristalle mit Leuchtschein und Lichtspur. */
 	private static void orbit(MinecraftClient mc, VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now, int rgb) {
 		if (mc.options.getPerspective().isFirstPerson() || mc.player.isInvisible()) return;
 		Vec3d p = mc.player.getLerpedPos(mc.getRenderTickCounter().getTickProgress(true));
-		int c = 0xE0000000 | rgb;
 		for (int i = 0; i < 5; i++) {
 			double a = now / 700.0 + Math.PI * 2 * i / 5;
-			double x = p.x + Math.cos(a) * 0.95, z = p.z + Math.sin(a) * 0.95;
-			double y = p.y + 1.0 + Math.sin(now / 400.0 + i) * 0.25;
-			Effects.quad(buf, m, cam, x - 0.07, y, z, c, x, y - 0.16, z, c, x + 0.07, y, z, c, x, y + 0.16, z, c);
-			Effects.quad(buf, m, cam, x, y, z - 0.07, c, x, y - 0.16, z, c, x, y, z + 0.07, c, x, y + 0.16, z, c);
+			Vec3d c = orbitPoint(p, a, now, i);
+			Body.dot(buf, m, cam, c, 0.28, Glow.argb(70, rgb));
+			Vec3d top = c.add(0, 0.18, 0), bottom = c.add(0, -0.18, 0);
+			for (int side = 0; side < 4; side++) {
+				double r1 = now / 300.0 + i + side * Math.PI / 2, r2 = r1 + Math.PI / 2;
+				Vec3d e1 = c.add(Math.cos(r1) * 0.085, 0, Math.sin(r1) * 0.085);
+				Vec3d e2 = c.add(Math.cos(r2) * 0.085, 0, Math.sin(r2) * 0.085);
+				// Jede Fläche anders hell, dadurch wirkt der Kristall geschliffen
+				double light = 0.5 + 0.5 * Math.cos(r1 + 0.8);
+				int face = Glow.argb(235, Glow.mix(rgb, 0xFFFFFF, light * 0.75));
+				int dark = Glow.argb(235, Glow.mix(rgb, 0x000000, 0.35 - light * 0.3));
+				Effects.quad(buf, m, cam, top.x, top.y, top.z, face, e1.x, e1.y, e1.z, face, e2.x, e2.y, e2.z, face, top.x, top.y, top.z, face);
+				Effects.quad(buf, m, cam, bottom.x, bottom.y, bottom.z, dark, e1.x, e1.y, e1.z, dark, e2.x, e2.y, e2.z, dark,
+						bottom.x, bottom.y, bottom.z, dark);
+			}
+			Vec3d last = c;
+			for (int k = 1; k <= 7; k++) {
+				Vec3d next = orbitPoint(p, a - k * 0.11, now, i);
+				Body.line(buf, m, cam, last, next, 0.03 * (1 - k / 8.0), Glow.argb(190 * (1 - k / 8.0), rgb));
+				last = next;
+			}
 		}
+	}
+
+	private static Vec3d orbitPoint(Vec3d p, double a, long now, int i) {
+		return new Vec3d(p.x + Math.cos(a) * 0.95, p.y + 1.0 + Math.sin(now / 400.0 + i) * 0.25, p.z + Math.sin(a) * 0.95);
 	}
 }

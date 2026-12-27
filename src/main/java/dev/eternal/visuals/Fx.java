@@ -159,21 +159,8 @@ final class Fx {
 	}
 
 	private static void aurora(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now, int rgb) {
-		double time = now / 4000.0;
-		for (int band = 0; band < 3; band++) {
-			double z = cam.z - 70 + band * 55, y = cam.y + 45 + band * 6;
-			for (int i = 0; i < 40; i++) {
-				double x1 = cam.x - 100 + i * 5, x2 = x1 + 5;
-				double w1 = Math.sin(i * 0.35 + time + band * 2) * 9, w2 = Math.sin((i + 1) * 0.35 + time + band * 2) * 9;
-				// An den Enden ausblenden
-				int a1 = (int) (110 * Math.sin(Math.PI * i / 40)), a2 = (int) (110 * Math.sin(Math.PI * (i + 1) / 40));
-				Effects.quad(buf, m, cam,
-						x1, y + w1 * 0.3, z + w1, (a1 << 24) | rgb,
-						x2, y + w2 * 0.3, z + w2, (a2 << 24) | rgb,
-						x2, y + 16 + w2 * 0.5, z + w2, rgb,
-						x1, y + 16 + w1 * 0.5, z + w1, rgb);
-			}
-		}
+		int other = Glow.second(rgb);
+		Aurora.render(buf, m, cam, 95, now, Glow.mix(rgb, 0xFFFFFF, 0.25), rgb, other, 0.85);
 	}
 
 	private static void shootingStars(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now, int rgb) {
@@ -186,9 +173,19 @@ final class Fx {
 		stars.removeIf(s -> now - s.start() > STAR_TIME);
 		for (Star s : stars) {
 			double t = (now - s.start()) / (double) STAR_TIME;
-			double hx = s.x() + s.dx() * t * 40, hy = s.y() - t * 18, hz = s.z() + s.dz() * t * 40;
-			int head = ((int) (255 * (1 - t)) << 24) | 0xFFFFFF;
-			beam(buf, m, cam, hx, hy, hz, hx - s.dx() * 7, hy + 3.2, hz - s.dz() * 7, 0.12, head);
+			double fade = Math.sin(Math.PI * Math.min(1, t));
+			Vec3d head = new Vec3d(s.x() + s.dx() * t * 40, s.y() - t * 18, s.z() + s.dz() * t * 40);
+			Vec3d step = new Vec3d(-s.dx() * 1.6, 0.72, -s.dz() * 1.6);
+			// Schweif wird nach hinten dünner, blasser und bunter
+			Vec3d last = head;
+			for (int i = 1; i <= 8; i++) {
+				Vec3d next = head.add(step.multiply(i));
+				double left = 1 - i / 9.0;
+				Body.line(buf, m, cam, last, next, 0.3 * left, Glow.argb(70 * left * fade, rgb));
+				Body.line(buf, m, cam, last, next, 0.09 * left, Glow.argb(255 * left * fade, Glow.mix(rgb, 0xFFFFFF, left)));
+				last = next;
+			}
+			Glow.sparkle(buf, m, cam, head, 1.1, 255 * fade, rgb);
 		}
 	}
 }

@@ -62,11 +62,13 @@ final class Extra {
 
 	static void renderWorld(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now, int rgb) {
 		for (Step s : steps) {
-			float left = 1f - Math.min(1f, (now - s.start()) / (float) STEP_TIME);
-			int c = ((int) (190 * left) << 24) | rgb;
-			double w = 0.09;
-			Effects.quad(buf, m, cam, s.x() - w, s.y(), s.z() - w, c, s.x() + w, s.y(), s.z() - w, c,
-					s.x() + w, s.y(), s.z() + w, c, s.x() - w, s.y(), s.z() + w, c);
+			double left = 1 - Math.min(1, (now - s.start()) / (double) STEP_TIME);
+			double age = 1 - left;
+			Glow.ring(buf, m, cam, s.x(), s.y(), s.z(), 0.08 + age * 0.22, 0.07, 210 * left, rgb, now);
+			Body.dot(buf, m, cam, new Vec3d(s.x(), s.y() + 0.03, s.z()), 0.13 * left, Glow.argb(200 * left, rgb));
+			if (left > 0.4) {
+				Glow.sparkle(buf, m, cam, new Vec3d(s.x(), s.y() + 0.08 + age * 0.6, s.z()), 0.06 * left, 220 * left, rgb);
+			}
 		}
 	}
 

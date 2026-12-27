@@ -233,21 +233,6 @@ final class Galaxy {
 	}
 
 	private static void curtains(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, double far, long now) {
-		double time = now / 3500.0;
-		for (int band = 0; band < 3; band++) {
-			int rgb = band == 0 ? 0x30FF9A : band == 1 ? 0x30D0FF : 0x9A50FF;
-			for (int i = 0; i < 64; i++) {
-				double a = Math.PI * 2 * i / 64, b = Math.PI * 2 * (i + 1) / 64;
-				double ha = 0.18 + band * 0.12 + Math.sin(a * 3 + time + band * 2) * 0.08;
-				double hb = 0.18 + band * 0.12 + Math.sin(b * 3 + time + band * 2) * 0.08;
-				int ca = ((int) (75 + 55 * Math.sin(a * 7 - time * 2 + band)) << 24) | rgb;
-				int cb = ((int) (75 + 55 * Math.sin(b * 7 - time * 2 + band)) << 24) | rgb;
-				Effects.quad(buf, m, cam,
-						cam.x + Math.cos(a) * far, cam.y + ha * far, cam.z + Math.sin(a) * far, ca,
-						cam.x + Math.cos(b) * far, cam.y + hb * far, cam.z + Math.sin(b) * far, cb,
-						cam.x + Math.cos(b) * far * 0.9, cam.y + (hb + 0.22) * far, cam.z + Math.sin(b) * far * 0.9, rgb,
-						cam.x + Math.cos(a) * far * 0.9, cam.y + (ha + 0.22) * far, cam.z + Math.sin(a) * far * 0.9, rgb);
-			}
-		}
+		Aurora.render(buf, m, cam, far * 0.85, now, 0x3CFFA0, 0x28C8FF, 0x9A40FF, 1.0);
 	}
 }

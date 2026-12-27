@@ -100,7 +100,7 @@ final class Galaxy {
 
 	/** Index der Himmelsart: 5 Galaxie, 6 Nebula, 7 Sonnenuntergang, 8 Aurora Nacht, 9 Deep Space. */
 	static void render(MinecraftClient mc, VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now) {
-		if (!Modules.SKYCOLOR.enabled || Sky.inFluid() || mc.world.getRegistryKey() == World.NETHER) return;
+		if (!Modules.SKYCOLOR.enabled || Modules.FOG.enabled || Sky.inFluid() || mc.world.getRegistryKey() == World.NETHER) return;
 		int style = Modules.SKYCOLOR.option;
 		if (style < 5) return;
 		// Weiter weg als alle geladenen Chunks, damit Berge davor liegen

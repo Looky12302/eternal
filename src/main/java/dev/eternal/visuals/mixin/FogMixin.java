@@ -19,9 +19,16 @@ public class FogMixin {
 
 	@Inject(method = "getFogColor", at = @At("RETURN"))
 	private void eternal$color(CallbackInfoReturnable<Vector4f> cir) {
+		Vector4f fog = cir.getReturnValue();
+		if (Sky.fogActive()) {
+			int mist = Sky.mistColor();
+			fog.x = ((mist >> 16) & 255) / 255f;
+			fog.y = ((mist >> 8) & 255) / 255f;
+			fog.z = (mist & 255) / 255f;
+			return;
+		}
 		if (!Modules.SKYCOLOR.enabled || Sky.inFluid()) return;
 		int c = Sky.color();
-		Vector4f fog = cir.getReturnValue();
 		// Etwas heller als der Himmel, damit der Horizont neblig wirkt
 		fog.x = Math.min(1f, ((c >> 16) & 255) / 255f * 1.25f);
 		fog.y = Math.min(1f, ((c >> 8) & 255) / 255f * 1.25f);
@@ -31,11 +38,22 @@ public class FogMixin {
 	// Reihenfolge der Werte: Nebel-Start (0), Nebel-Ende (1)
 	@ModifyVariable(method = WRITE, at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float eternal$start(float start, ByteBuffer buffer) {
-		return Modules.FOG.enabled && !Sky.inFluid() ? Math.min(start, Sky.fogStart()) : start;
+		return Sky.fogActive() ? Math.min(start, Sky.fogStart()) : start;
 	}
 
 	@ModifyVariable(method = WRITE, at = @At("HEAD"), argsOnly = true, ordinal = 1)
 	private float eternal$end(float end, ByteBuffer buffer) {
-		return Modules.FOG.enabled && !Sky.inFluid() ? Math.min(end, Sky.fogEnd()) : end;
+		return Sky.fogActive() ? Math.min(end, Sky.fogEnd()) : end;
+	}
+
+	// Auch Himmel (4) und Wolken (5) verschwinden im Nebel
+	@ModifyVariable(method = WRITE, at = @At("HEAD"), argsOnly = true, ordinal = 4)
+	private float eternal$skyEnd(float end, ByteBuffer buffer) {
+		return Sky.fogActive() ? Math.min(end, Sky.fogEnd()) : end;
+	}
+
+	@ModifyVariable(method = WRITE, at = @At("HEAD"), argsOnly = true, ordinal = 5)
+	private float eternal$cloudEnd(float end, ByteBuffer buffer) {
+		return Sky.fogActive() ? Math.min(end, Sky.fogEnd() * 1.5f) : end;
 	}
 }

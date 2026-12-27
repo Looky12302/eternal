@@ -59,7 +59,7 @@ public final class Modules {
 			"Eigene Himmelsfarbe mit Sternen", "Lila", "Pink", "Nacht", "Blutrot", "Menüfarbe",
 			"Galaxie", "Nebula", "Sonnenuntergang", "Aurora Nacht", "Deep Space"));
 	public static final Module FOG = register(new Module("customfog", "Nebel", Category.VISUAL, false,
-			"Nebel, der die Sicht begrenzt", "Leicht", "Mittel", "Dicht"));
+			"Echter Nebel in deiner Menüfarbe", "Leicht", "Mittel", "Dicht", "Sehr dicht", "Extrem"));
 	public static final Module KILLFX = effect("killfx", "Kill Effekt", "Wenn dein Gegner stirbt", "Mega-Blitz", "Lichtturm", "Spirale", "Ringe", "Zufall");
 
 	public static final Module OFFGUARD = register(new Module("offhandguard", "Offhand Guard", Category.PVP, false,

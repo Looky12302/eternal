@@ -21,16 +21,33 @@ public final class Sky {
 
 	/** Unter Wasser, in Lava und in Pulverschnee bleibt alles normal. */
 	public static boolean inFluid() {
-		CameraSubmersionType type = MinecraftClient.getInstance().gameRenderer.getCamera().getSubmersionType();
+		MinecraftClient mc = MinecraftClient.getInstance();
+		// Beim Spielstart gibt es noch keine Kamera
+		if (mc.gameRenderer == null || mc.gameRenderer.getCamera() == null) return false;
+		CameraSubmersionType type = mc.gameRenderer.getCamera().getSubmersionType();
 		return type == CameraSubmersionType.WATER || type == CameraSubmersionType.LAVA
 				|| type == CameraSubmersionType.POWDER_SNOW;
 	}
 
+	/** Nebel nur in der Welt und nicht unter Wasser. */
+	public static boolean fogActive() {
+		return Modules.FOG.enabled && MinecraftClient.getInstance().world != null && !inFluid();
+	}
+
+	/** Die Menüfarbe, leicht mit Grau gemischt, damit es wie Nebel aussieht. */
+	public static int mistColor() {
+		return Glow.mix(Modules.accent() & 0xFFFFFF, 0x9C9EA8, 0.22);
+	}
+
+	// Leicht, Mittel, Dicht, Sehr dicht, Extrem (negativ heisst: schon direkt vor dir etwas Nebel)
+	private static final float[] START = {10f, 0f, -4f, -6f, -5f};
+	private static final float[] END = {120f, 60f, 34f, 22f, 13f};
+
 	public static float fogStart() {
-		return Modules.FOG.option == 0 ? 16f : Modules.FOG.option == 1 ? 6f : 0f;
+		return START[Math.min(Modules.FOG.option, START.length - 1)];
 	}
 
 	public static float fogEnd() {
-		return Modules.FOG.option == 0 ? 160f : Modules.FOG.option == 1 ? 90f : 45f;
+		return END[Math.min(Modules.FOG.option, END.length - 1)];
 	}
 }

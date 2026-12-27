@@ -135,6 +135,8 @@ public final class Modules {
 			"Butterfly Galaxie", "Butterfly Fade", "Butterfly Chrom", "Karambit Galaxie", "Karambit Tiger", "Bajonett Gold");
 	public static final Module TRICKS = add("knifetricks", "Messer Tricks", true, "Zieh-Animation und Taste V, nur mit Messer Skins",
 			"Zufall", "Drehen", "Werfen", "Ansehen");
+	public static final Module FREELOOK = add("freelook", "Free Look", true, "Linke Alt-Taste halten. Serverregeln prüfen");
+	public static final Module FREECAM = add("freecam", "Free Cam", true, "Taste F6, fliegt nur im Freien, nur im Einzelspieler");
 	public static final Module SHIELDOPT = register(new Module("shieldoptimizer", "Shield Optimizer", Category.PVP, true,
 			"Zeigt, ab wann dein Schild wirklich blockt und wann er aus ist"));
 	public static final Module SPRINT = register(new Module("sprintmarker", "Sprint Marker", Category.PVP, false,

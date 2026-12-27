@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 import dev.eternal.visuals.mixin.SimpleOptionAccessor;
 
 public final class EternalVisuals implements ClientModInitializer {
-	public static KeyBinding menuKey, zoomKey, waypointKey, inspectKey;
+	public static KeyBinding menuKey, zoomKey, waypointKey, inspectKey, lookKey, camKey;
 	public static float zoomFactor = 3f;
 	private static boolean zooming, smoothBefore, gammaApplied, first = true;
 
@@ -35,6 +35,11 @@ public final class EternalVisuals implements ClientModInitializer {
 		inspectKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.inspect",
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
 
+		lookKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.freelook",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, category));
+		camKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.freecam",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
+
 		HudElementRegistry.addFirst(Identifier.of("eternalvisuals", "backdrop"), Extra::renderBackdrop);
 		HudElementRegistry.addLast(Identifier.of("eternalvisuals", "hud"), Hud::render);
 		Effects.init();
@@ -50,6 +55,9 @@ public final class EternalVisuals implements ClientModInitializer {
 		while (menuKey.wasPressed()) {
 			if (mc.currentScreen == null) mc.setScreen(new ClickGui());
 		}
+		boolean toggleCam = false;
+		while (camKey.wasPressed()) toggleCam = !toggleCam;
+		FreeView.tick(mc, lookKey.isPressed(), toggleCam && mc.currentScreen == null);
 		while (inspectKey.wasPressed()) {
 			if (mc.currentScreen == null) Knife.play();
 		}

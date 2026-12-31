@@ -62,10 +62,15 @@ final class Body {
 	}
 
 	/** Holt einen Punkt Richtung Kamera vor die Haut, auf dem Bildschirm bleibt er an derselben Stelle. */
-	private static Vec3d near(Vec3d cam, Vec3d p) {
+	static Vec3d near(Vec3d cam, Vec3d p) {
 		Vec3d to = cam.subtract(p);
 		double d = to.length();
 		return d < 0.8 ? p : p.add(to.multiply(0.42 / d));
+	}
+
+	/** Die Knochen der Figur, für den Leuchtkörper und die Hörner. */
+	static List<Vec3d[]> bones(LivingEntity e, float tick) {
+		return pose(e, tick).bones();
 	}
 
 	private static Figure pose(LivingEntity e, float tick) {

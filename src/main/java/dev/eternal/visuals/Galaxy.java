@@ -98,7 +98,7 @@ final class Galaxy {
 		return new Sprite(dir, a, a.crossProduct(dir), size, color, phase);
 	}
 
-	/** Index der Himmelsart: 5 Galaxie, 6 Nebula, 7 Sonnenuntergang, 8 Aurora Nacht, 9 Deep Space. */
+	/** Index der Himmelsart: 5 Galaxie, 6 Nebula, 7 Sonnenuntergang, 8 Aurora Nacht, 9 Deep Space, 10 Schleier. */
 	static void render(MinecraftClient mc, VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, long now) {
 		if (!Modules.SKYCOLOR.enabled || Sky.skyHidden() || Sky.inFluid() || mc.world.getRegistryKey() == World.NETHER) return;
 		int style = Modules.SKYCOLOR.option;
@@ -118,6 +118,10 @@ final class Galaxy {
 			horizon(buf, m, cam, far);
 		} else if (style == 8) {
 			curtains(buf, m, cam, far, now);
+		} else if (style == 10) {
+			Veil.render(buf, m, cam, far, now, Modules.accent() & 0xFFFFFF);
+			meteor(buf, m, cam, far * 0.85, now, 0);
+			meteor(buf, m, cam, far * 0.85, now, 1);
 		} else {
 			deepSpace(buf, m, cam, far, now);
 		}

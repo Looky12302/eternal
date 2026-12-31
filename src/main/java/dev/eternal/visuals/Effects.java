@@ -238,10 +238,13 @@ public final class Effects {
 		World3d.render(mc, buf, m, cam, now, rgb);
 		Extra.renderWorld(buf, m, cam, now, rgb);
 		Body.render(mc, buf, m, cam, now, rgb);
+		Cosmetics.render(mc, buf, m, cam);
 		// Ab hier additives Licht. Danach darf nicht mehr in buf geschrieben werden.
-		if (Modules.BLOOM.enabled || Modules.SKELETON.enabled || Modules.GHOSTS.enabled) {
+		if (Modules.BLOOM.enabled || Modules.SKELETON.enabled || Modules.GHOSTS.enabled
+				|| Cosmetics.needsLight()) {
 			VertexConsumer light = context.consumers().getBuffer(RenderLayers.lightning());
 			Body.glow(mc, light, m, cam, now, rgb);
+			Cosmetics.glow(mc, light, m, cam, now, rgb);
 			if (Modules.BLOOM.enabled) bloom(light, m, cam, rgb);
 		}
 	}

@@ -13,6 +13,7 @@ public final class Sky {
 	public static int color() {
 		int option = Modules.SKYCOLOR.option;
 		if (option < COLORS.length) return COLORS[option];
+		if (option == 10) return Glow.mix(Modules.accent() & 0xFFFFFF, 0x000000, 0.72);
 		if (option >= 5) return SPACE[Math.min(option - 5, SPACE.length - 1)];
 		int c = Modules.accent();
 		// Menüfarbe, etwas abgedunkelt

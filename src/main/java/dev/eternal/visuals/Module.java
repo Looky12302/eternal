@@ -1,7 +1,7 @@
 package dev.eternal.visuals;
 
 public final class Module {
-	public enum Category { HUD, VISUAL, EFFECTS, PVP, SMP, SOUNDS, CLIENT }
+	public enum Category { HUD, VISUAL, EFFECTS, KOSMETIK, PVP, SMP, SOUNDS, CLIENT }
 
 	public final String id, name, info;
 	public final Category category;
@@ -36,7 +36,7 @@ public final class Module {
 
 	/** Reine Einstellung ohne An/Aus-Schalter. */
 	boolean setting() {
-		return category == Category.CLIENT || this == Modules.VOLUME || this == Modules.OPENSOUNDS;
+		return category == Category.CLIENT || this == Modules.VOLUME || this == Modules.OPENSOUNDS || this == Modules.EMOTES;
 	}
 
 	public String optionName() {

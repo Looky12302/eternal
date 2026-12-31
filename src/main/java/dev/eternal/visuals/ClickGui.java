@@ -21,7 +21,7 @@ import net.minecraft.util.Util;
 public final class ClickGui extends Screen {
 	private static final int W = 440, H = 240, SIDE = 96, TOP = 32, CARD_W = 106, CARD_H = 45, GAP = 5, ROWS = 4;
 	private static final Module.Category[] CATS = Module.Category.values();
-	private static final Item[] CATEGORY_ICONS = {Items.CLOCK, Items.SPYGLASS, Items.BLAZE_POWDER, Items.DIAMOND_SWORD,
+	private static final Item[] CATEGORY_ICONS = {Items.CLOCK, Items.SPYGLASS, Items.BLAZE_POWDER, Items.ARMOR_STAND, Items.DIAMOND_SWORD,
 			Items.GRASS_BLOCK, Items.NOTE_BLOCK, Items.NETHER_STAR};
 	private static final Map<String, ItemStack> ICONS = new HashMap<>();
 	private static final Map<String, Item> SPECIAL = Map.ofEntries(Map.entry("fps", Items.REDSTONE),
@@ -33,7 +33,11 @@ public final class ClickGui extends Screen {
 			Map.entry("wings", Items.ELYTRA), Map.entry("lightning", Items.LIGHTNING_ROD), Map.entry("zoom", Items.SPYGLASS),
 			Map.entry("swingspeed", Items.DIAMOND_SWORD),
 			Map.entry("blades", Items.NETHERITE_SWORD), Map.entry("knifetricks", Items.IRON_SWORD),
-			Map.entry("fogsky", Items.GLASS), Map.entry("foghigh", Items.FEATHER), Map.entry("blindfog", Items.INK_SAC), Map.entry("freelook", Items.ENDER_EYE), Map.entry("freecam", Items.SPYGLASS), Map.entry("shieldoptimizer", Items.SHIELD), Map.entry("sprintmarker", Items.FEATHER), Map.entry("compassbar", Items.COMPASS), Map.entry("day", Items.CLOCK));
+			Map.entry("fogsky", Items.GLASS), Map.entry("foghigh", Items.FEATHER), Map.entry("blindfog", Items.INK_SAC), Map.entry("freelook", Items.ENDER_EYE), Map.entry("freecam", Items.SPYGLASS), Map.entry("shieldoptimizer", Items.SHIELD), Map.entry("sprintmarker", Items.FEATHER), Map.entry("compassbar", Items.COMPASS), Map.entry("day", Items.CLOCK),
+			Map.entry("myskin", Items.PLAYER_HEAD), Map.entry("mycape", Items.PURPLE_BANNER), Map.entry("emotes", Items.JUKEBOX),
+			Map.entry("bodyglow", Items.GLOWSTONE_DUST), Map.entry("horns", Items.GOAT_HORN), Map.entry("spiraltrail", Items.STRING),
+			Map.entry("comets", Items.FIRE_CHARGE), Map.entry("headless", Items.CARVED_PUMPKIN), Map.entry("boneleg", Items.BONE_BLOCK),
+			Map.entry("winghelm", Items.GOLDEN_HELMET));
 	private static int winX = -1, winY, tab = 1, scroll;
 
 	private int mouseX, mouseY, offX, offY;
@@ -177,7 +181,7 @@ public final class ClickGui extends Screen {
 			ctx.drawItem(icon(m), x + CARD_W / 2 - 8, y + 4 - Math.round(light * 2));
 			ctx.drawCenteredTextWithShadow(textRenderer, m.name, x + CARD_W / 2, y + 21, on || m.setting() ? 0xFFFFFFFF : 0xFFAEB2C0);
 
-			String value = m == Modules.OFFGUARD || m == Modules.OPENSOUNDS || m == Modules.FPSMODE ? "Öffnen" : m.optionName();
+			String value = m == Modules.OFFGUARD || m == Modules.OPENSOUNDS || m == Modules.FPSMODE || m == Modules.EMOTES ? "Öffnen" : m.optionName();
 			if (m == Modules.FPSMODE) value = "Anwenden";
 			String bar = m.setting() ? value : (m.enabled ? "AN" : "AUS") + (m.options.length > 0 ? "  |  " + value : "");
 			if (m == Modules.OFFGUARD) bar = (m.enabled ? "AN" : "AUS") + "  |  Items";
@@ -265,6 +269,8 @@ public final class ClickGui extends Screen {
 	private void use(Module m, int button) {
 		if (m == Modules.OPENSOUNDS) {
 			Util.getOperatingSystem().open(Sounds.FOLDER);
+		} else if (m == Modules.EMOTES) {
+			client.setScreen(new EmoteScreen());
 		} else if (m == Modules.FPSMODE) {
 			Modules.applyFpsMode();
 		} else if (m.setting()) {

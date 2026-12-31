@@ -55,9 +55,26 @@ public final class Modules {
 	public static final Module TARGETRING = effect("targetring", "Target Ring", "Ring um den zuletzt geschlagenen Gegner");
 	public static final Module TRAIL = effect("trail", "Trail", "Spur hinter dir, sichtbar mit F5");
 
+	public static final Module MYSKIN = cosmetic("myskin", "Skin", "Eigener Skin, nur für dich sichtbar. Rechtsklick wechselt",
+			"Void", "Frost", "Schatten", "Dämon", "Galaxie", "Gentleman");
+	public static final Module MYCAPE = cosmetic("mycape", "Cape", "Eigenes Cape, nur für dich sichtbar. Rechtsklick wechselt",
+			"Nebula", "Flamme", "Eis", "Eternal", "Mond");
+	public static final Module EMOTES = cosmetic("emotes", "Emotes", "Emote-Auswahl öffnen (Taste J)");
+	public static final Module HEADLESS = cosmetic("headless", "Headless", "Kein Kopf, wie bei Roblox. Nur für dich sichtbar",
+			"Leer", "Flamme");
+	public static final Module BONELEG = cosmetic("boneleg", "Knochenbein", "Ein Bein wird zum Block-Gerippe (3. Person)",
+			"Rechts", "Links");
+	public static final Module HELM = cosmetic("winghelm", "Flügelhelm", "Stirnreif mit Flügeln am Kopf (3. Person)",
+			"Gold", "Silber", "Schwarz");
+	public static final Module BODYGLOW = cosmetic("bodyglow", "Leuchtkörper", "Dein Körper leuchtet (nur 3. Person)");
+	public static final Module HORNS = cosmetic("horns", "Dornenhörner", "Gebogene Hörner mit leuchtenden Spitzen (nur 3. Person)",
+			"Menüfarbe", "Weiß", "Rot");
+	public static final Module SPIRAL = cosmetic("spiraltrail", "Spiral-Trail", "Doppelte Lichtspirale hinter dir beim Laufen");
+	public static final Module COMETS = cosmetic("comets", "Kometen", "Drei Kometen kreisen um deinen Kopf (nur 3. Person)");
+
 	public static final Module SKYCOLOR = register(new Module("customsky", "Custom Sky", Category.VISUAL, false,
 			"Eigene Himmelsfarbe mit Sternen", "Lila", "Pink", "Nacht", "Blutrot", "Menüfarbe",
-			"Galaxie", "Nebula", "Sonnenuntergang", "Aurora Nacht", "Deep Space"));
+			"Galaxie", "Nebula", "Sonnenuntergang", "Aurora Nacht", "Deep Space", "Schleier"));
 	public static final Module FOG = register(new Module("customfog", "Nebel", Category.VISUAL, false,
 			"Echter Nebel in deiner Menüfarbe", "Leicht", "Mittel", "Dicht", "Sehr dicht", "Extrem"));
 	public static final Module BLIND = register(new Module("blindfog", "Blindheits-Nebel", Category.VISUAL, false,
@@ -223,6 +240,10 @@ public final class Modules {
 
 	private static Module add(String id, String name, boolean on, String info, String... options) {
 		return register(new Module(id, name, Category.VISUAL, on, info, options));
+	}
+
+	private static Module cosmetic(String id, String name, String info, String... options) {
+		return register(new Module(id, name, Category.KOSMETIK, false, info, options));
 	}
 
 	private static Module effect(String id, String name, String info, String... options) {

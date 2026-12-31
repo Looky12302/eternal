@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 import dev.eternal.visuals.mixin.SimpleOptionAccessor;
 
 public final class EternalVisuals implements ClientModInitializer {
-	public static KeyBinding menuKey, zoomKey, waypointKey, inspectKey, lookKey, camKey;
+	public static KeyBinding menuKey, zoomKey, waypointKey, inspectKey, lookKey, camKey, emoteKey;
 	public static float zoomFactor = 3f;
 	private static boolean zooming, smoothBefore, gammaApplied, first = true;
 
@@ -40,6 +40,9 @@ public final class EternalVisuals implements ClientModInitializer {
 		camKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.freecam",
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
 
+		emoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.emote",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
+
 		HudElementRegistry.addFirst(Identifier.of("eternalvisuals", "backdrop"), Extra::renderBackdrop);
 		HudElementRegistry.addLast(Identifier.of("eternalvisuals", "hud"), Hud::render);
 		Effects.init();
@@ -61,6 +64,10 @@ public final class EternalVisuals implements ClientModInitializer {
 		while (inspectKey.wasPressed()) {
 			if (mc.currentScreen == null) Knife.play();
 		}
+		while (emoteKey.wasPressed()) {
+			if (mc.currentScreen == null) mc.setScreen(new EmoteScreen());
+		}
+		Emotes.tick(mc);
 		if (first) {
 			first = false;
 			// Falls das Spiel mit aktivem Fullbright abgestürzt ist

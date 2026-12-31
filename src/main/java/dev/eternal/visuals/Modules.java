@@ -55,8 +55,11 @@ public final class Modules {
 	public static final Module TARGETRING = effect("targetring", "Target Ring", "Ring um den zuletzt geschlagenen Gegner");
 	public static final Module TRAIL = effect("trail", "Trail", "Spur hinter dir, sichtbar mit F5");
 
+	public static final Module AUTOMINE = register(new Module("automine", "Auto-Abbauer", Category.SMP, false,
+			"K: an/aus, N: Fläche. Im Einzelspieler läuft er mit Fläche allein",
+			"Einzelspieler", "Auch Server"));
 	public static final Module MYSKIN = cosmetic("myskin", "Skin", "Eigener Skin, nur für dich sichtbar. Rechtsklick wechselt",
-			"Void", "Frost", "Schatten", "Dämon", "Galaxie", "Gentleman");
+			"Glow Weiß", "Glow Risse", "Glow Nebel", "Glow Farbe", "Void", "Frost", "Schatten", "Dämon", "Galaxie", "Gentleman");
 	public static final Module MYCAPE = cosmetic("mycape", "Cape", "Eigenes Cape, nur für dich sichtbar. Rechtsklick wechselt",
 			"Nebula", "Flamme", "Eis", "Eternal", "Mond");
 	public static final Module EMOTES = cosmetic("emotes", "Emotes", "Emote-Auswahl öffnen (Taste J)");

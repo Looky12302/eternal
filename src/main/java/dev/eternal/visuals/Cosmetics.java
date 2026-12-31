@@ -16,7 +16,7 @@ import net.minecraft.util.math.Vec3d;
 
 /** Skins, Capes und Schmuck für den eigenen Spieler. Alles nur auf deinem Bildschirm sichtbar. */
 public final class Cosmetics {
-	private static final String[] SKINS = {"void", "frost", "shadow", "demon", "galaxy", "gentle"};
+	private static final String[] SKINS = {"glow_white", "glow_cracks", "glow_cloud", "glow_tint", "void", "frost", "shadow", "demon", "galaxy", "gentle"};
 	private static final String[] CAPES = {"nebula", "flame", "ice", "eternal", "moon"};
 
 	private record Point(Vec3d pos, long time) {
@@ -31,6 +31,28 @@ public final class Cosmetics {
 		Optional<AssetInfo.TextureAssetInfo> back = cape ? asset("capes/" + CAPES[Modules.MYCAPE.option]) : Optional.empty();
 		Optional<PlayerSkinType> model = skin ? Optional.of(PlayerSkinType.WIDE) : Optional.empty();
 		return original.withOverride(SkinTextures.SkinOverride.create(body, back, back, model));
+	}
+
+	static String skinName() {
+		return SKINS[Modules.MYSKIN.option];
+	}
+
+	static boolean glowSkin() {
+		return Modules.MYSKIN.enabled && skinName().startsWith("glow_");
+	}
+
+	/** Weicher Schein um den Körper: die Bänder liegen in der Mitte, sichtbar ist nur, was übersteht. */
+	private static void halo(VertexConsumer buf, MatrixStack.Entry m, Vec3d cam, List<Vec3d[]> bones, int rgb) {
+		int color = skinName().equals("glow_tint") ? rgb : Glow.mix(rgb, 0xFFFFFF, 0.75);
+		for (int i = 0; i < 9; i++) {
+			// Das ersetzte Knochenbein bekommt keinen Schein
+			if (Modules.BONELEG.enabled && i == (Modules.BONELEG.option == 0 ? 6 : 2)) continue;
+			double w = i == 0 ? 0.40 : 0.21;
+			Body.line(buf, m, cam, bones.get(i)[0], bones.get(i)[1], w, Glow.argb(34, color));
+			Body.line(buf, m, cam, bones.get(i)[0], bones.get(i)[1], w * 0.75, Glow.argb(48, color));
+			Body.dot(buf, m, cam, bones.get(i)[1], w * 1.5, Glow.argb(38, color));
+		}
+		if (!Modules.HEADLESS.enabled) Body.dot(buf, m, cam, bones.get(0)[1].add(0, 0.25, 0), 0.62, Glow.argb(105, color));
 	}
 
 	private static Optional<AssetInfo.TextureAssetInfo> asset(String name) {
@@ -56,7 +78,7 @@ public final class Cosmetics {
 	}
 
 	static boolean needsLight() {
-		return Modules.HEADLESS.enabled || Modules.BONELEG.enabled || Modules.BODYGLOW.enabled || Modules.HORNS.enabled || Modules.SPIRAL.enabled || Modules.COMETS.enabled;
+		return glowSkin() || Modules.HEADLESS.enabled || Modules.BONELEG.enabled || Modules.BODYGLOW.enabled || Modules.HORNS.enabled || Modules.SPIRAL.enabled || Modules.COMETS.enabled;
 	}
 
 	private static int hornColor(int rgb) {
@@ -205,7 +227,8 @@ public final class Cosmetics {
 			Body.dot(buf, m, cam, knee, 0.17, Glow.argb(130, rgb));
 			Body.dot(buf, m, cam, knee, 0.06, 0xC0FFFFFF);
 		}
-		if (Modules.BODYGLOW.enabled && !Emotes.playing()) {
+		if (glowSkin() && !Emotes.playing()) halo(buf, m, cam, bones, rgb);
+		if (Modules.BODYGLOW.enabled && !glowSkin() && !Emotes.playing()) {
 			int bright = Glow.mix(rgb, 0xFFFFFF, 0.6);
 			double pulse = 0.85 + 0.15 * Math.sin(now / 350.0);
 			for (int i = 0; i < 9; i++) {

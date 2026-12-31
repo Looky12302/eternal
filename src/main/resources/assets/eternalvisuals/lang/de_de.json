@@ -6,5 +6,7 @@
   "key.eternalvisuals.inspect": "Messer Trick",
   "key.eternalvisuals.freelook": "Free Look",
   "key.eternalvisuals.freecam": "Free Cam",
-  "key.eternalvisuals.emote": "Emotes"
+  "key.eternalvisuals.emote": "Emotes",
+  "key.eternalvisuals.minearea": "Abbau-Fläche setzen",
+  "key.eternalvisuals.automine": "Auto-Abbauer"
 }

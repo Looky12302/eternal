@@ -6,5 +6,7 @@
   "key.eternalvisuals.inspect": "Knife Trick",
   "key.eternalvisuals.freelook": "Free Look",
   "key.eternalvisuals.freecam": "Free Cam",
-  "key.eternalvisuals.emote": "Emotes"
+  "key.eternalvisuals.emote": "Emotes",
+  "key.eternalvisuals.minearea": "Set mining area",
+  "key.eternalvisuals.automine": "Auto Miner"
 }

@@ -239,6 +239,7 @@ public final class Effects {
 		Extra.renderWorld(buf, m, cam, now, rgb);
 		Body.render(mc, buf, m, cam, now, rgb);
 		Cosmetics.render(mc, buf, m, cam);
+		AutoMine.render(buf, m, cam, rgb);
 		// Ab hier additives Licht. Danach darf nicht mehr in buf geschrieben werden.
 		if (Modules.BLOOM.enabled || Modules.SKELETON.enabled || Modules.GHOSTS.enabled
 				|| Cosmetics.needsLight()) {

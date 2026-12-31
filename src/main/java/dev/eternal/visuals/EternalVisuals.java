@@ -4,9 +4,11 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
@@ -14,7 +16,7 @@ import org.lwjgl.glfw.GLFW;
 import dev.eternal.visuals.mixin.SimpleOptionAccessor;
 
 public final class EternalVisuals implements ClientModInitializer {
-	public static KeyBinding menuKey, zoomKey, waypointKey, inspectKey, lookKey, camKey, emoteKey;
+	public static KeyBinding menuKey, zoomKey, waypointKey, inspectKey, lookKey, camKey, emoteKey, mineKey, areaKey;
 	public static float zoomFactor = 3f;
 	private static boolean zooming, smoothBefore, gammaApplied, first = true;
 
@@ -43,9 +45,18 @@ public final class EternalVisuals implements ClientModInitializer {
 		emoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.emote",
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
 
+		mineKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.automine",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
+
+		areaKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.eternalvisuals.minearea",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_N, category));
+
 		HudElementRegistry.addFirst(Identifier.of("eternalvisuals", "backdrop"), Extra::renderBackdrop);
 		HudElementRegistry.addLast(Identifier.of("eternalvisuals", "hud"), Hud::render);
 		Effects.init();
+		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof PlayerEntityRenderer<?> player) helper.register(new GlowSkinFeature(player));
+		});
 		Pvp.init();
 		ClientTickEvents.END_CLIENT_TICK.register(EternalVisuals::tick);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
@@ -68,6 +79,13 @@ public final class EternalVisuals implements ClientModInitializer {
 			if (mc.currentScreen == null) mc.setScreen(new EmoteScreen());
 		}
 		Emotes.tick(mc);
+		while (mineKey.wasPressed()) {
+			if (mc.currentScreen == null) AutoMine.toggle(mc);
+		}
+		while (areaKey.wasPressed()) {
+			if (mc.currentScreen == null) AutoMine.corner(mc);
+		}
+		AutoMine.tick(mc);
 		if (first) {
 			first = false;
 			// Falls das Spiel mit aktivem Fullbright abgestürzt ist

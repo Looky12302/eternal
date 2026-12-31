@@ -37,7 +37,7 @@ public final class ClickGui extends Screen {
 			Map.entry("myskin", Items.PLAYER_HEAD), Map.entry("mycape", Items.PURPLE_BANNER), Map.entry("emotes", Items.JUKEBOX),
 			Map.entry("bodyglow", Items.GLOWSTONE_DUST), Map.entry("horns", Items.GOAT_HORN), Map.entry("spiraltrail", Items.STRING),
 			Map.entry("comets", Items.FIRE_CHARGE), Map.entry("headless", Items.CARVED_PUMPKIN), Map.entry("boneleg", Items.BONE_BLOCK),
-			Map.entry("winghelm", Items.GOLDEN_HELMET));
+			Map.entry("winghelm", Items.GOLDEN_HELMET), Map.entry("automine", Items.IRON_PICKAXE));
 	private static int winX = -1, winY, tab = 1, scroll;
 
 	private int mouseX, mouseY, offX, offY;
